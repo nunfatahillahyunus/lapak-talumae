@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Beranda - Lapak Desa Talumae</title>
     <meta name="description" content="Temukan toko, warung, jasa, dan hasil tani warga Desa Talumae, Kabupaten Sidenreng Rappang.">
-    <meta name="theme-color" content="#15803d">
+    <meta name="theme-color" content="#ffcb2e">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
     <meta property="og:title" content="Beranda - Lapak Desa Talumae">
@@ -13,24 +13,22 @@
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Rubik:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/tema.css">
     <link rel="stylesheet" href="css/style.css">
     <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="js/umum.js"></script>
 </head>
-<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen overflow-hidden" id="body-main">
+<body class="flex flex-col min-h-screen overflow-hidden" id="body-main">
 
     <!-- SPLASH SCREEN (LAYAR SAMBUTAN AWAL) -->
-    <div id="splash-screen" class="fixed inset-0 bg-green-800 z-[200] flex flex-col items-center justify-center text-white">
-        <div class="text-center px-6" id="splash-content">
-            <img src="img/3d/kelontong.webp" width="176" height="176" alt="" class="w-44 h-44 mx-auto mb-4">
-            <h1 class="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Selamat Datang di<br>Lapak Talumae</h1>
-            <p class="text-green-100 text-base md:text-lg mb-8 max-w-md mx-auto leading-relaxed">Platform digital pemberdayaan ekonomi warga. Temukan berbagai etalase produk unggulan dan hasil bumi langsung dari masyarakat desa.</p>
-            <button onclick="tutupSplash()" class="bg-white text-green-800 font-bold text-lg py-3.5 px-8 rounded-full shadow-xl hover:bg-green-50">
-                Jelajahi UMKM
-            </button>
+    <div id="splash-screen" class="tutup-kotak">
+        <div id="splash-content">
+            <img src="img/3d/desa.webp" width="1200" height="960" alt="">
+            <h1>Selamat Datang di Lapak Talumae</h1>
+            <p class="text-base md:text-lg leading-relaxed max-w-xl mx-auto mt-4 mb-7 px-4">Platform digital pemberdayaan ekonomi warga. Temukan berbagai etalase produk unggulan dan hasil bumi langsung dari masyarakat desa.</p>
+            <button onclick="tutupSplash()" class="tombol tombol-putih text-lg">Jelajahi UMKM</button>
         </div>
     </div>
 
@@ -43,12 +41,12 @@
     </script>
 
     <!-- NAVIGASI ATAS -->
-    <nav class="bg-white border-b border-green-100 sticky top-0 z-[40]" aria-label="Navigasi utama">
-        <div class="mx-auto max-w-6xl h-16 px-4 flex items-center gap-2">
-            <button id="btn-menu" onclick="toggleSidebar()" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebarMenu" class="md:hidden -ml-2 w-11 h-11 grid place-items-center rounded-xl text-green-800 hover:bg-green-50">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    <nav class="bilah" aria-label="Navigasi utama">
+        <div>
+            <button id="btn-menu" onclick="toggleSidebar()" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebarMenu" class="md:hidden -ml-2 w-12 h-12 grid place-items-center rounded-xl">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
-            <a href="index.html" class="flex items-center gap-2.5 text-green-900 font-bold text-lg rounded-xl"><img src="favicon.svg" alt="" width="32" height="32">Lapak Talumae</a>
+            <a href="index.html" class="merek"><img src="favicon.svg" alt="" width="34" height="34">Lapak Talumae</a>
             <div class="hidden md:flex items-center gap-1 ml-auto">
                 <a href="index.html" aria-current="page" class="tautan-nav">Beranda</a>
                 <a href="tani.html" class="tautan-nav">Hasil Tani</a>
@@ -60,11 +58,11 @@
 
     <!-- SIDEBAR MENU -->
     <div id="sidebarMenu" class="fixed inset-y-0 left-0 transform -translate-x-full w-72 bg-white shadow-2xl z-[105] flex flex-col">
-        <button onclick="toggleSidebar()" aria-label="Tutup menu" class="absolute top-3 right-3 w-11 h-11 grid place-items-center rounded-xl text-gray-600 hover:bg-green-50">
+        <button onclick="toggleSidebar()" aria-label="Tutup menu" class="absolute top-3 right-3 w-11 h-11 grid place-items-center rounded-xl text-gray-600 hover:bg-biru-50">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
         <div class="p-6 pt-16 flex-grow">
-            <h2 class="text-xl font-bold text-green-900 mb-4">Menu Utama</h2>
+            <h2 class="text-2xl mb-4">Menu Utama</h2>
             <a href="index.html" aria-current="page" class="tautan-menu"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#rumah"></use></svg>Beranda</a>
             <a href="tani.html" class="tautan-menu"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#padi"></use></svg>Hasil Tani</a>
             <a href="peta.html" class="tautan-menu"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg>Peta Lokasi UMKM</a>
@@ -72,55 +70,53 @@
         </div>
     </div>
 
-    <!-- HERO SECTION -->
-    <header class="bg-green-800 text-white">
-        <div class="mx-auto max-w-6xl px-4 pt-10 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[1fr_1.15fr] items-center gap-x-6">
-            <div class="lg:pb-12">
-                <h1 class="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] mb-5">Lapak Desa Talumae</h1>
-                <p class="text-green-100 text-base md:text-lg leading-relaxed max-w-[46ch] mb-7">Platform digital pemberdayaan ekonomi warga. Temukan berbagai etalase produk olahan otentik dan hasil bumi langsung dari masyarakat desa.</p>
-                <form action="list.html" class="flex gap-2 bg-white p-1.5 rounded-2xl shadow-lg max-w-lg" role="search">
-                    <input type="search" name="cari" aria-label="Cari toko, pemilik, atau kategori" placeholder="Cari toko atau kategori" class="flex-1 min-w-0 px-3 text-base text-gray-900 placeholder-gray-600 bg-transparent rounded-xl">
-                    <button class="bg-green-700 hover:bg-green-800 text-white font-semibold h-12 px-4 sm:px-5 rounded-xl flex items-center gap-2"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#cari"></use></svg>Cari</button>
+    <!-- PAPAN: di layar lebar 20 petak mengelilingi desa, di HP petak tersusun di bawahnya -->
+    <main class="px-2 sm:px-4 pb-8 pt-1">
+        <div class="papan" id="papan">
+            <section class="tengah">
+                <h1>Lapak Desa Talumae</h1>
+                <p>Platform digital pemberdayaan ekonomi warga. Temukan berbagai etalase produk olahan otentik dan hasil bumi langsung dari masyarakat desa.</p>
+                <form action="list.html" class="cari" role="search">
+                    <input type="search" name="cari" aria-label="Cari toko, pemilik, atau kategori" placeholder="Cari toko atau kategori">
+                    <button class="tombol" aria-label="Cari"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#cari"></use></svg></button>
                 </form>
-                <a href="peta.html" class="inline-flex items-center gap-2 mt-4 py-2.5 px-3 -ml-3 rounded-xl font-semibold text-white hover:bg-green-700"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg>Buka peta lokasi</a>
-            </div>
-            <div class="adegan" id="adegan">
-                <img src="img/3d/desa.webp" width="1200" height="960" fetchpriority="high" alt="Ilustrasi 3D Desa Talumae: rumah panggung, warung, sawah, traktor, sapi, dan hasil kebun">
-                <canvas aria-hidden="true"></canvas>
-                <p class="petunjuk-geser"><svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="img/ikon.svg#putar"></use></svg>Geser untuk memutar</p>
-            </div>
-        </div>
-    </header>
+                <div class="adegan" id="adegan">
+                    <img src="img/3d/desa.webp" width="1200" height="960" fetchpriority="high" alt="Ilustrasi 3D Desa Talumae: rumah panggung, warung, sawah, traktor, sapi, dan hasil kebun">
+                    <canvas aria-hidden="true"></canvas>
+                    <p class="petunjuk-geser"><svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="img/ikon.svg#putar"></use></svg>Geser untuk memutar</p>
+                </div>
+                <div class="main-dadu">
+                    <button class="kocok" id="kocok"><span class="wadah-dadu" aria-hidden="true"><span class="dadu" id="dadu"><i></i><i></i><i></i><i></i><i></i><i></i></span></span>Kocok dadu</button>
+                    <p id="hasil-dadu" aria-live="polite">Jelajahi lapak dan toko warga. Pilih petak, atau biarkan dadu yang memilih.</p>
+                </div>
+            </section>
 
-    <main class="flex-grow w-full mx-auto px-4 pt-14 pb-16 max-w-6xl">
-        <h2 class="text-2xl md:text-3xl font-bold text-gray-900 mb-6">Jelajahi Lapak & Toko Warga</h2>
-
-        <!-- Menambah kategori: salin satu baris, ganti tautan, gambar, dan namanya -->
-        <div class="grid grid-cols-2 min-[420px]:grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-3 md:gap-4">
-            <a href="katalog.html?jenis=Makanan" class="petak"><img src="img/3d/makanan.webp" width="256" height="256" alt="" class=""><span>Makanan</span></a>
-            <a href="katalog.html?jenis=Minuman" class="petak"><img src="img/3d/minuman.webp" width="256" height="256" alt="" class=""><span>Minuman</span></a>
-            <a href="katalog.html?jenis=Bengkel" class="petak"><img src="img/3d/bengkel.webp" width="256" height="256" alt="" class=""><span>Bengkel</span></a>
-            <a href="peta.html?filter=Kelontong" class="petak"><img src="img/3d/kelontong.webp" width="256" height="256" alt="" class=""><span>Kelontong</span></a>
-            <a href="katalog.html?jenis=Konter%20Pulsa" class="petak"><img src="img/3d/pulsa.webp" width="256" height="256" alt="" class=""><span>Konter Pulsa</span></a>
-            <a href="katalog.html?jenis=Laundry" class="petak"><img src="img/3d/laundry.webp" width="256" height="256" alt="" class=""><span>Laundry</span></a>
-            <a href="katalog.html?jenis=ATK" class="petak"><img src="img/3d/atk.webp" width="256" height="256" alt="" loading="lazy" class=""><span>ATK</span></a>
-            <a href="katalog.html?jenis=Makanan%20Hewan" class="petak"><img src="img/3d/hewan.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Makanan Hewan</span></a>
-            <a href="katalog.html?jenis=Kosmetik" class="petak"><img src="img/3d/kosmetik.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Kosmetik</span></a>
-            <a href="katalog.html?jenis=Alat%20%26%20Bahan%20Pertanian" class="petak"><img src="img/3d/pertanian.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Alat &amp; Bahan Pertanian</span></a>
-            <a href="katalog.html?jenis=Pakaian" class="petak"><img src="img/3d/pakaian.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Pakaian</span></a>
-            <a href="katalog.html?jenis=Pangkas%20Rambut" class="petak"><img src="img/3d/pangkas.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Pangkas Rambut</span></a>
-            <a href="katalog.html?jenis=Fresh%20Food" class="petak"><img src="img/3d/segar.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Fresh Food</span></a>
-            <a href="katalog.html?jenis=Frozen%20Food" class="petak"><img src="img/3d/beku.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Frozen Food</span></a>
-            <a href="katalog.html?jenis=Alat%20%26%20Pakan%20Ternak" class="petak"><img src="img/3d/ternak.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Alat &amp; Pakan Ternak</span></a>
-            <a href="katalog.html?jenis=Sablon" class="petak"><img src="img/3d/sablon.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Sablon</span></a>
-            <a href="katalog.html?jenis=Service%20HP" class="petak"><img src="img/3d/servis.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Service HP</span></a>
-            <a href="katalog.html?jenis=Toko%20Hadiah" class="petak"><img src="img/3d/hadiah.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Toko Hadiah</span></a>
-            <a href="katalog.html?jenis=Cuci%20Kendaraan" class="petak"><img src="img/3d/cuci.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Cuci Kendaraan</span></a>
-            <a href="tani.html" class="petak petak-tani"><img src="img/3d/tani.webp" width="256" height="256" alt="" loading="lazy" class=""><span>Bursa Hasil Tani</span></a>
+            <!-- Urutan petak searah jarum jam. --k dan --b adalah kolom dan baris di layar lebar -->
+            <a href="katalog.html?jenis=Makanan" class="petak" data-grup="makan" style="--k:1;--b:1"><img src="img/3d/makanan.webp" width="256" height="256" alt=""><span>Makanan</span></a>
+            <a href="katalog.html?jenis=Minuman" class="petak" data-grup="makan" style="--k:2;--b:1"><img src="img/3d/minuman.webp" width="256" height="256" alt=""><span>Minuman</span></a>
+            <a href="katalog.html?jenis=Fresh%20Food" class="petak" data-grup="makan" style="--k:3;--b:1"><img src="img/3d/segar.webp" width="256" height="256" alt=""><span>Fresh Food</span></a>
+            <a href="katalog.html?jenis=Frozen%20Food" class="petak" data-grup="makan" style="--k:4;--b:1"><img src="img/3d/beku.webp" width="256" height="256" alt=""><span>Frozen Food</span></a>
+            <a href="peta.html?filter=Kelontong" class="petak" data-grup="belanja" style="--k:5;--b:1"><img src="img/3d/kelontong.webp" width="256" height="256" alt=""><span>Kelontong</span></a>
+            <a href="katalog.html?jenis=ATK" class="petak" data-grup="belanja" style="--k:6;--b:1"><img src="img/3d/atk.webp" width="256" height="256" alt=""><span>ATK</span></a>
+            <a href="katalog.html?jenis=Kosmetik" class="petak" data-grup="belanja" style="--k:6;--b:2"><img src="img/3d/kosmetik.webp" width="256" height="256" alt=""><span>Kosmetik</span></a>
+            <a href="katalog.html?jenis=Pakaian" class="petak" data-grup="belanja" style="--k:6;--b:3"><img src="img/3d/pakaian.webp" width="256" height="256" alt=""><span>Pakaian</span></a>
+            <a href="katalog.html?jenis=Toko%20Hadiah" class="petak" data-grup="belanja" style="--k:6;--b:4"><img src="img/3d/hadiah.webp" width="256" height="256" alt=""><span>Toko Hadiah</span></a>
+            <a href="katalog.html?jenis=Konter%20Pulsa" class="petak" data-grup="jasa" style="--k:6;--b:5"><img src="img/3d/pulsa.webp" width="256" height="256" alt=""><span>Konter Pulsa</span></a>
+            <a href="katalog.html?jenis=Service%20HP" class="petak" data-grup="jasa" style="--k:6;--b:6"><img src="img/3d/servis.webp" width="256" height="256" alt=""><span>Service HP</span></a>
+            <a href="katalog.html?jenis=Laundry" class="petak" data-grup="jasa" style="--k:5;--b:6"><img src="img/3d/laundry.webp" width="256" height="256" alt=""><span>Laundry</span></a>
+            <a href="katalog.html?jenis=Cuci%20Kendaraan" class="petak" data-grup="jasa" style="--k:4;--b:6"><img src="img/3d/cuci.webp" width="256" height="256" alt=""><span>Cuci Kendaraan</span></a>
+            <a href="katalog.html?jenis=Bengkel" class="petak" data-grup="jasa" style="--k:3;--b:6"><img src="img/3d/bengkel.webp" width="256" height="256" alt=""><span>Bengkel</span></a>
+            <a href="katalog.html?jenis=Pangkas%20Rambut" class="petak" data-grup="jasa" style="--k:2;--b:6"><img src="img/3d/pangkas.webp" width="256" height="256" alt=""><span>Pangkas Rambut</span></a>
+            <a href="katalog.html?jenis=Sablon" class="petak" data-grup="jasa" style="--k:1;--b:6"><img src="img/3d/sablon.webp" width="256" height="256" alt=""><span>Sablon</span></a>
+            <a href="katalog.html?jenis=Alat%20%26%20Bahan%20Pertanian" class="petak" data-grup="tani" style="--k:1;--b:5"><img src="img/3d/pertanian.webp" width="256" height="256" alt=""><span>Alat &amp; Bahan Pertanian</span></a>
+            <a href="katalog.html?jenis=Alat%20%26%20Pakan%20Ternak" class="petak" data-grup="tani" style="--k:1;--b:4"><img src="img/3d/ternak.webp" width="256" height="256" alt=""><span>Alat &amp; Pakan Ternak</span></a>
+            <a href="katalog.html?jenis=Makanan%20Hewan" class="petak" data-grup="tani" style="--k:1;--b:3"><img src="img/3d/hewan.webp" width="256" height="256" alt=""><span>Makanan Hewan</span></a>
+            <a href="tani.html" class="petak" data-grup="tani" style="--k:1;--b:2"><img src="img/3d/tani.webp" width="256" height="256" alt=""><span>Bursa Hasil Tani</span></a>
+            <img src="img/3d/bidak.webp" width="128" height="168" alt="" class="bidak" id="bidak">
         </div>
     </main>
 
-    <footer class="bg-green-900 text-green-100 text-center text-sm py-8 px-4 mt-12">
+    <footer class="kaki">
         <p>&copy; 2026 Lapak Desa Talumae, Kabupaten Sidenreng Rappang.</p>
     </footer>
 
@@ -132,7 +128,7 @@
             splash.classList.add('pergi');
             try { sessionStorage.setItem('sudah_disapa', 'true'); } catch (e) { /* abaikan */ }
             document.getElementById('body-main').classList.remove('overflow-hidden');
-            setTimeout(() => { splash.style.display = 'none'; nyalakan3D(); }, 300);
+            setTimeout(() => { splash.style.display = 'none'; nyalakan3D(); }, 520);
         }
 
         // Gambar desa tampil lebih dulu. Versi 3D yang bisa diputar menyusul saat halaman sudah
@@ -148,6 +144,45 @@
                 .catch(() => { /* gambar tetap tampil */ });
             window.requestIdleCallback ? requestIdleCallback(mulai, { timeout: 2500 }) : setTimeout(mulai, 600);
         }
+
+        // ---------- DADU & BIDAK ----------
+        const petak = [...document.querySelectorAll('.petak')], bidak = document.getElementById('bidak');
+        const tenang = matchMedia('(prefers-reduced-motion: reduce)');
+        // Putaran kubus agar sisi 1 sampai 6 menghadap depan
+        const SISI = [[0, 0], [0, -90], [-90, 0], [90, 0], [0, 90], [0, 180]];
+        let posisi = 0, putaran = 0, berjalan = false;
+
+        const titik = i => `translate(${petak[i].offsetLeft + petak[i].offsetWidth - bidak.offsetWidth - 3}px, ${petak[i].offsetTop - 5}px)`;
+        const taruhBidak = () => { bidak.style.transform = titik(posisi); };
+
+        async function kocokDadu() {
+            if (berjalan) return;
+            berjalan = true;
+            const angka = 1 + Math.floor(Math.random() * 6), [x, y] = SISI[angka - 1];
+            putaran += 2;
+            document.getElementById('dadu').style.transform = `rotateX(${x + putaran * 360}deg) rotateY(${y + putaran * 360}deg)`;
+            petak[posisi].classList.remove('singgah');
+            if (!tenang.matches) await new Promise(lanjut => setTimeout(lanjut, 620));
+            for (let i = 0; i < angka; i++) {
+                const dari = titik(posisi);
+                posisi = (posisi + 1) % petak.length;
+                const ke = titik(posisi);
+                if (!tenang.matches) {
+                    await Promise.all([
+                        bidak.animate([{ transform: dari }, { transform: ke }], { duration: 190, easing: 'linear' }).finished,
+                        bidak.animate([{ translate: '0 0' }, { translate: '0 -20px', easing: 'ease-in' }, { translate: '0 0' }], { duration: 190, easing: 'ease-out' }).finished
+                    ]);
+                }
+                taruhBidak();
+            }
+            const tujuan = petak[posisi], nama = tujuan.innerText.trim();
+            tujuan.classList.add('singgah');
+            const tautan = Object.assign(document.createElement('a'), { href: tujuan.href, textContent: `Buka ${nama}` });
+            document.getElementById('hasil-dadu').replaceChildren(`Dadu ${angka}, berhenti di ${nama}. `, tautan);
+            berjalan = false;
+        }
+        document.getElementById('kocok').addEventListener('click', kocokDadu);
+        new ResizeObserver(() => { taruhBidak(); bidak.classList.add('siap'); }).observe(document.getElementById('papan'));
 
         window.addEventListener('load', () => {
             if (document.getElementById('splash-screen').style.display === 'none') nyalakan3D();

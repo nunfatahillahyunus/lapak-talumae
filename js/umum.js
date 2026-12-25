@@ -8,7 +8,10 @@
 if (window.tailwind) tailwind.config = {
     future: { hoverOnlyWhenSupported: true }, // hover tidak "lengket" setelah diketuk di HP
     theme: { extend: {
-        colors: { gray: { 50: "#f5faf5", 100: "#eaf3ea", 200: "#d9e7da", 300: "#b9cebc", 400: "#83998a", 500: "#5b7362", 600: "#4a6151", 700: "#354b3c", 800: "#20352a", 900: "#16301e" } },
+        colors: {
+            gray: { 50: "#f4f7ff", 100: "#eaf0ff", 200: "#d5dcf7", 300: "#b3bae2", 400: "#7f85b8", 500: "#565b92", 600: "#474b82", 700: "#33386f", 800: "#262a63", 900: "#1b1f5e" },
+            biru: { 50: "#eaf5ff", 100: "#d6eaff", 200: "#a6dbff", 300: "#7fbdf7", 400: "#5b8df0", 500: "#2f5fe6", 600: "#1f49d6", 700: "#1f49d6", 800: "#1b1f5e", 900: "#1b1f5e" }
+        },
         borderRadius: { lg: "var(--radius-element)", xl: "var(--radius-element)", "2xl": "var(--radius-container)", "3xl": "var(--radius-page)" },
         boxShadow: { sm: "var(--shadow-low)", DEFAULT: "var(--shadow-low)", md: "var(--shadow-med)", lg: "var(--shadow-med)", xl: "var(--shadow-high)", "2xl": "var(--shadow-high)" },
         transitionTimingFunction: { DEFAULT: "var(--ease-out)" }
@@ -64,6 +67,18 @@ const GAMBAR_KATEGORI = {
     "sablon": "sablon", "service hp": "servis", "toko hadiah": "hadiah", "cuci kendaraan": "cuci"
 };
 
+const GRUP_KATEGORI = {
+    makan: ["makanan", "minuman", "fresh food", "frozen food"],
+    belanja: ["kelontong", "atk", "kosmetik", "pakaian", "toko hadiah"],
+    tani: ["alat & bahan pertanian", "alat & pakan ternak", "makanan hewan", "tani sawah", "tani sayur"]
+};
+
+// Menentukan warna kartu. Kategori di luar daftar dianggap jasa.
+function grupKategori(kategori) {
+    const nama = (kategori || "").trim().toLowerCase();
+    return Object.keys(GRUP_KATEGORI).find(g => GRUP_KATEGORI[g].includes(nama)) || "jasa";
+}
+
 // Kategori yang belum punya gambar memakai gambar warung.
 function gambarKategori(kategori) {
     return `img/3d/${GAMBAR_KATEGORI[(kategori || "").trim().toLowerCase()] || "kelontong"}.webp`;
@@ -71,8 +86,8 @@ function gambarKategori(kategori) {
 
 function lencanaKategori(toko) {
     const isi = daftarKategori(toko).map(k =>
-        `<span class="bg-green-50 text-green-800 border border-green-200 px-2.5 py-1 rounded-full text-xs font-semibold">${amanHtml(k)}</span>`).join("");
-    return isi ? `<div class="flex flex-wrap gap-1.5 mb-3">${isi}</div>` : "";
+        `<span class="bg-biru-50 text-gray-900 px-2.5 py-1 rounded-full text-xs font-medium">${amanHtml(k)}</span>`).join("");
+    return isi ? `<div class="flex flex-wrap gap-1.5">${isi}</div>` : "";
 }
 
 // Banyak toko bernama sama ("Toko Kelontong"), jadi koordinat ikut dikirim sebagai pembeda.
@@ -199,7 +214,7 @@ async function fetchCSV(url) {
 
 function pesanGagal(teks) {
     return `<p class="text-red-700 font-bold">${teks}</p>
-        <button onclick="location.reload()" class="mt-4 bg-green-700 hover:bg-green-800 text-white text-sm font-bold py-2.5 px-5 rounded-lg transition-colors">Coba Lagi</button>`;
+        <button onclick="location.reload()" class="tombol mt-4">Coba Lagi</button>`;
 }
 
 // ---------- SIDEBAR & POP-UP ----------

@@ -118,6 +118,7 @@
 
     <footer class="kaki">
         <p>&copy; 2026 Lapak Desa Talumae, Kabupaten Sidenreng Rappang.</p>
+        <p>Inovasi KKN Desa Talumae</p>
     </footer>
 
     <!-- SCRIPT KHUSUS INDEX -->
@@ -161,7 +162,7 @@
             const angka = 1 + Math.floor(Math.random() * 6), [x, y] = SISI[angka - 1];
             putaran += 2;
             document.getElementById('dadu').style.transform = `rotateX(${x + putaran * 360}deg) rotateY(${y + putaran * 360}deg)`;
-            petak[posisi].classList.remove('singgah');
+            delete petak[posisi].dataset.singgah;
             if (!tenang.matches) await new Promise(lanjut => setTimeout(lanjut, 620));
             for (let i = 0; i < angka; i++) {
                 const dari = titik(posisi);
@@ -176,7 +177,7 @@
                 taruhBidak();
             }
             const tujuan = petak[posisi], nama = tujuan.innerText.trim();
-            tujuan.classList.add('singgah');
+            tujuan.dataset.singgah = '';
             const tautan = Object.assign(document.createElement('a'), { href: tujuan.href, textContent: `Buka ${nama}` });
             document.getElementById('hasil-dadu').replaceChildren(`Dadu ${angka}, berhenti di ${nama}. `, tautan);
             berjalan = false;

@@ -86,11 +86,11 @@
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                         </div>
-                        <input type="text" id="input-cari" placeholder="Cari toko, pemilik, atau kategori..." aria-label="Cari toko, pemilik, atau kategori" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-biru-500 focus:outline-none text-base sm:text-sm shadow-sm transition">
+                        <input type="text" id="input-cari" placeholder="Cari toko atau kategori" aria-label="Cari toko atau kategori" autocomplete="off" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-biru-500 focus:outline-none text-base sm:text-sm shadow-sm transition">
                     </div>
                     
                     <div class="relative flex-none w-full sm:w-56">
-                        <select id="select-kategori" aria-label="Saring kategori" class="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-biru-500 focus:outline-none text-sm appearance-none shadow-sm cursor-pointer bg-white transition font-semibold text-biru-800">
+                        <select id="select-kategori" autocomplete="off" aria-label="Saring kategori" class="w-full pl-4 pr-10 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-biru-500 focus:outline-none text-sm appearance-none shadow-sm cursor-pointer bg-white transition font-semibold text-biru-800">
                             <option value="">Semua Kategori</option>
                             <!-- Option Kategori Digenerate JS -->
                         </select>
@@ -120,7 +120,7 @@
     <div id="modal-detail-toko" role="dialog" aria-modal="true" aria-labelledby="modal-dt-nama" class="fixed inset-0 bg-[var(--color-overlay)] z-[100] hidden flex items-center justify-center p-4 transition-opacity duration-200 opacity-0">
         <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200 flex flex-col max-h-[90vh]">
             <div class="kepala-modal m-1.5 mb-0 rounded-xl bg-[var(--grup)] p-4 shrink-0 flex justify-between items-center text-white">
-                <h2 id="modal-dt-nama" class="text-2xl">Nama Toko</h2>
+                <h2 id="modal-dt-nama" class="text-2xl min-w-0 [overflow-wrap:anywhere]">Nama Toko</h2>
                 <button data-tutup onclick="tutupModal('modal-detail-toko')" aria-label="Tutup detail toko" class="hover:text-red-200 focus:outline-none shrink-0 ml-4">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                 </button>
@@ -205,7 +205,7 @@
                     if (!keping) return;
                     const pilih = document.getElementById('select-kategori');
                     pilih.value = pilih.value === keping.dataset.kategori ? '' : keping.dataset.kategori;
-                    jalankanFilter();
+                    ubahFilter();
                 });
 
                 // 3. Render Option Filter Kategori (Dari Data yang Ada)
@@ -230,9 +230,18 @@
             });
 
             // Trigger filter saat diketik/dipilih
-            document.getElementById('input-cari').addEventListener('input', jeda(jalankanFilter));
-            document.getElementById('select-kategori').addEventListener('change', jalankanFilter);
+            document.getElementById('input-cari').addEventListener('input', jeda(ubahFilter));
+            document.getElementById('select-kategori').addEventListener('change', ubahFilter);
         });
+
+        // Setelah filter diubah, hasil pertama harus terlihat walau halaman sudah digulir jauh.
+        function ubahFilter() {
+            jalankanFilter();
+            const hasil = ['wadah-katalog', 'catatan-kelontong', 'pesan-kosong'].map(id => document.getElementById(id)).find(e => e.getClientRects().length);
+            const batas = document.querySelector('.cari-lengket').getBoundingClientRect().bottom;
+            const atas = hasil ? hasil.getBoundingClientRect().top : batas;
+            if (atas < batas) scrollBy({ top: atas - batas - 8, behavior: 'instant' });
+        }
 
         // FUNGSI FILTER UTAMA
         function jalankanFilter() {
@@ -242,7 +251,7 @@
 
             // KONDISI KHUSUS 1: Jika yang dipilih adalah kategori "Kelontong"
             if (kategoriCari.toLowerCase() === 'kelontong') {
-                renderKartuSpesialKelontong();
+                renderKartuSpesialKelontong(teksCari);
                 return; // Berhenti di sini, tidak perlu memfilter sisanya
             }
 
@@ -260,12 +269,8 @@
             catatan.classList.toggle('hidden', jumlahKelontong === 0);
             catatan.innerHTML = `${jumlahKelontong} toko kelontong cocok. <a href="peta.html?filter=Kelontong&amp;toko=${encodeURIComponent(teksCari)}" class="font-bold text-biru-700 underline">Lihat di peta</a>`;
 
-            // Urutkan (Sorting): Toko yang punya Kode Unik (punya detail) ada di atas
-            dataTersaring.sort((a, b) => {
-                const aPunyaDetail = (a["Kode Unik Toko"] && a["Kode Unik Toko"].trim() !== "") ? 1 : 0;
-                const bPunyaDetail = (b["Kode Unik Toko"] && b["Kode Unik Toko"].trim() !== "") ? 1 : 0;
-                return bPunyaDetail - aPunyaDetail; 
-            });
+            // Urutkan (Sorting): Toko yang punya detail ada di atas
+            dataTersaring.sort((a, b) => punyaDetail(b) - punyaDetail(a));
 
             dataKatalogGlobal = dataTersaring;
             renderKatalog(dataTersaring);
@@ -273,23 +278,26 @@
         }
 
         // RENDER KARTU SPESIAL KELONTONG (HANYA 1 KARTU, MENGARAH KE PETA)
-        function renderKartuSpesialKelontong() {
+        function renderKartuSpesialKelontong(teksCari) {
             const wadah = document.getElementById('wadah-katalog');
-            document.getElementById('pesan-kosong').classList.add('hidden');
+            const jumlah = dataAsliKeseluruhan.filter(t => punyaKategori(t, 'Kelontong') && cocokPencarian(t, teksCari)).length;
             document.getElementById('catatan-kelontong').classList.add('hidden');
-            wadah.classList.remove('hidden');
+            document.getElementById('pesan-kosong').classList.toggle('hidden', jumlah > 0);
+            wadah.classList.toggle('hidden', jumlah === 0);
+            dataKatalogGlobal = []; // Kosongkan agar modal tidak nyangkut
+            const tautan = 'peta.html?filter=Kelontong' + (teksCari ? '&amp;toko=' + encodeURIComponent(teksCari) : '');
 
             wadah.innerHTML = `
                 <div class="col-span-full bg-white rounded-3xl p-6 md:p-8 flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
                     <img src="img/3d/kelontong.webp" width="256" height="256" alt="" class="w-36 h-36 shrink-0">
                     <div class="flex-1">
                         <h2 class="text-3xl mb-2">Persebaran Toko Kelontong</h2>
+                        ${teksCari ? `<p class="font-semibold mb-1">${jumlah} toko kelontong cocok dengan "${amanHtml(teksCari)}".</p>` : ''}
                         <p class="max-w-[60ch] mb-5">Temukan lokasi berbagai toko kelontong dan kios warga yang tersebar di seluruh penjuru Desa Talumae melalui peta interaktif kami.</p>
-                        <a href="peta.html?filter=Kelontong" class="tombol"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg>Buka Peta Kelontong</a>
+                        <a href="${tautan}" class="tombol"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg>Buka Peta Kelontong</a>
                     </div>
                 </div>
             `;
-            dataKatalogGlobal = []; // Kosongkan agar modal tidak nyangkut
         }
 
         // RENDER KATALOG NORMAL
@@ -309,9 +317,7 @@
 
             data.forEach((toko, index) => {
                 const nama = toko["Nama Toko"];
-                const pemilik = toko["Nama Pemilik"] || "";
                 const lokasi = toko["Lokasi Toko"];
-                const kodeUnik = toko["Kode Unik Toko"];
                 const deskripsi = toko["Deskripsi Singkat Toko"] || "";
                 const statusBukaHtml = getStatusBukaTutup(toko);
 
@@ -327,7 +333,7 @@
 
                 // Tombol Detail
                 let tombolDetail = "";
-                if (kodeUnik && kodeUnik.trim() !== "") {
+                if (punyaDetail(toko)) {
                     tombolDetail = `
                         <button onclick="bukaModalDetail(${index})" class="tombol tombol-tinta flex-1">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
@@ -336,7 +342,6 @@
                 }
 
                 const htmlDeskripsi = deskripsi ? `<p class="text-sm line-clamp-3 leading-relaxed">${amanHtml(deskripsi)}</p>` : '';
-                const htmlPemilik = pemilik ? `<p class="text-sm font-medium truncate">${amanHtml(pemilik)}</p>` : '';
                 const tombol = tombolDetail + tombolPeta;
 
                 const utama = daftarKategori(toko)[0];
@@ -348,7 +353,7 @@
                         </header>
                         <div class="badan">
                             <div class="flex items-start justify-between gap-2">${lencanaKategori(toko)}${statusBukaHtml}</div>
-                            ${htmlPemilik}${htmlDeskripsi}
+                            ${htmlDeskripsi}
                             ${tombol ? `<div class="flex gap-2 mt-auto pt-1">${tombol}</div>` : ''}
                         </div>
                     </article>
@@ -419,7 +424,7 @@
                         let hargaHtml = `<p class="text-sm font-bold text-biru-700">Rp ${formatRupiah(harga)}</p>`;
                         if (promoAktif(p)) {
                             hargaHtml = `
-                                <p class="text-xs text-gray-400 line-through mb-0.5 text-right">Rp ${formatRupiah(harga)}</p>
+                                <p class="text-xs text-gray-600 line-through mb-0.5 text-right">Rp ${formatRupiah(harga)}</p>
                                 <p class="text-sm font-bold text-red-600 flex items-center gap-1 justify-end">
                                     Rp ${formatRupiah(hargaPromo)} 
                                     <span class="bg-red-100 text-red-700 text-xs px-1.5 py-0.5 rounded font-black shadow-sm">PROMO</span>
@@ -443,7 +448,7 @@
                 }
             }).catch(() => {
                 if (permintaan !== nomorPermintaan) return;
-                wadahProduk.innerHTML = `<p class="text-sm text-red-500 text-center py-2">Gagal memuat produk dari database.</p>`;
+                wadahProduk.innerHTML = `<p class="text-sm text-red-700 text-center py-2">Gagal memuat produk dari database.</p>`;
             });
 
             // Logika Footer Pop-up
@@ -461,9 +466,8 @@
                     </a>`;
             }
 
-            const wa = toko["Nomor Whatsapp (62)"];
-            if (wa && wa.trim() !== "") {
-                const noWa = wa.toString().replace(/[^0-9]/g, '');
+            const noWa = nomorWa(toko);
+            if (noWa) {
                 const pesan = `Halo ${toko["Nama Toko"]}, saya melihat info Anda di Lapak Desa Talumae. Apakah bisa dibantu informasinya?`;
                 htmlAksi += `
                     <a href="https://wa.me/${noWa}?text=${encodeURIComponent(pesan)}" target="_blank" class="flex-1 bg-biru-700 hover:bg-biru-800 text-white text-center font-bold py-2.5 px-3 rounded-lg transition-colors text-sm flex items-center justify-center gap-1.5 shadow-sm">

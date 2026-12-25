@@ -32,11 +32,11 @@ button:not([hidden]):active, a[class*="rounded-"]:active, .petak:active, .tombol
    ========================================================= */
 .bilah { position: sticky; top: 0; z-index: 40; background: var(--color-background-body); }
 .bilah > div { max-width: 1240px; height: 64px; margin: 0 auto; padding: 0 16px; display: flex; align-items: center; gap: 8px; }
-.merek { display: flex; align-items: center; gap: 10px; font-family: var(--font-family-heading); font-size: 1.375rem; border-radius: 8px; }
+.merek { display: flex; align-items: center; gap: 10px; font-family: var(--font-family-heading); font-size: min(1.375rem, 7vw); white-space: nowrap; border-radius: 8px; }
 .tautan-nav { padding: 9px 14px; border-radius: 999px; font-weight: 500; }
 .tautan-nav[aria-current], .tautan-menu[aria-current] { background: var(--color-text-primary); color: #fff; }
 .tautan-menu { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; margin-bottom: 4px; border-radius: var(--radius-element); font-weight: 500; }
-#sidebarMenu { transition: transform 200ms var(--ease-out); }
+#sidebarMenu { overflow-y: auto; overscroll-behavior: contain; transition: transform 200ms var(--ease-out); }
 #sidebarMenu:not([inert]) { transition: transform 320ms var(--ease-drawer); }
 #sidebarMenu[inert] { box-shadow: none; }
 
@@ -57,14 +57,14 @@ button:not([hidden]):active, a[class*="rounded-"]:active, .petak:active, .tombol
 
 .papan { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; max-width: 1240px; margin: 0 auto; padding: 5px; background: var(--color-text-primary); border-radius: 18px; }
 .tengah { grid-column: 1 / -1; position: relative; overflow: hidden; background: var(--color-background-board); border-radius: 13px; padding: 24px 18px 0; }
-.tengah h1 { font-size: clamp(2.75rem, 13.5vw, 4rem); letter-spacing: -0.01em; }
+.tengah h1 { font-size: min(13.5vw, 4rem); letter-spacing: -0.01em; }
 .tengah > p { max-width: 44ch; margin-top: 12px; line-height: 1.5; }
 .cari { display: flex; gap: 6px; margin-top: 18px; padding: 5px; background: #fff; border-radius: 14px; box-shadow: var(--shadow-low); }
 .cari input { flex: 1; min-width: 0; padding: 0 12px; font-size: 1rem; background: none; border-radius: 10px; }
 
 .petak { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--color-background-card); border-radius: 9px; overflow: hidden; text-align: center; }
 .petak img { width: min(76%, 78px); height: auto; aspect-ratio: 1; margin: auto; padding: 4px 0; object-fit: contain; transition: transform 220ms var(--ease-out); }
-.petak span { display: grid; place-items: center; min-height: 44px; padding: 4px 3px; background: var(--grup); color: #fff; font-size: 0.75rem; font-weight: 600; line-height: 1.15; hyphens: auto; }
+.petak span { display: grid; place-items: center; min-height: 44px; padding: 4px 3px; background: var(--grup); color: #fff; font-size: 0.75rem; font-weight: 600; line-height: 1.15; hyphens: auto; overflow-wrap: anywhere; }
 .petak[data-singgah] { background: #fff1b8; }
 
 /* Bidak dan dadu */
@@ -105,7 +105,7 @@ button:not([hidden]):active, a[class*="rounded-"]:active, .petak:active, .tombol
 
 /* Layar lebar: 20 petak mengelilingi desa */
 @media (min-width: 1000px) {
-    .papan { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(730px, min(880px, calc(100svh - 88px))); }
+    .papan { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(45.625rem, min(55rem, calc(100svh - 88px))); /* rem: ikut tinggi bila teks diperbesar */ }
     .petak { grid-column: var(--k); grid-row: var(--b); }
     .bidak { width: 40px; height: 62px; }
     .petak img { flex: 1; min-height: 0; width: auto; max-width: 70%; padding: 5px 0 3px; }
@@ -184,9 +184,11 @@ button:not([hidden]):active, a[class*="rounded-"]:active, .petak:active, .tombol
 .peta-geser::-webkit-scrollbar { display: none; }
 .peta-geser .keping { background: var(--color-background-muted); }
 .peta-geser .keping[aria-pressed="true"] { background: var(--color-text-primary); }
-.peta-wadah { position: relative; scroll-margin: 72px 0 12px; height: 62svh; min-height: 360px; overflow: hidden; background: #26351f; border-radius: 13px; }
+.peta-wadah { position: relative; scroll-margin: 72px 0 12px; height: max(62svh, min(360px, calc(100svh - 100px))); overflow: hidden; background: #26351f; border-radius: 13px; }
 .peta-tombol { z-index: 1000; display: flex; align-items: center; gap: 6px; min-height: 44px; border-radius: 12px; background: #fff; color: var(--color-text-primary); font-size: 0.9375rem; font-weight: 500; line-height: 1.3; box-shadow: var(--shadow-med); }
 .peta-tombol.hidden { display: none; }
+.peta-pesan { position: absolute; z-index: 1001; left: 64px; right: 76px; bottom: 32px; padding: 10px 14px; border-radius: 12px; background: var(--color-text-primary); color: #fff; font-size: 0.9375rem; line-height: 1.35; }
+.peta-pesan:empty { display: none; }
 .peta-bulat { width: 48px; height: 48px; justify-content: center; }
 .peta-tombol[aria-pressed="true"] { background: var(--color-text-primary); color: #fff; }
 

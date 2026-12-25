@@ -21,6 +21,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
     <script src="js/umum.js"></script>
 </head>
 <body class="flex flex-col min-h-screen">
@@ -66,141 +68,98 @@
         </div>
     </header>
 
-    <main class="isi">
-        
-        <!-- PANEL FILTER PETA -->
-        <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-200 mb-6 relative z-[20]">
-            <h2 class="judul-kecil font-bold text-gray-800 mb-3 text-sm flex items-center gap-2">Cari Lokasi Spesifik</h2>
-            <div class="relative mb-5">
-                <input type="text" id="input-cari-peta" aria-label="Cari lokasi di peta" placeholder="Cari nama toko, jenis tani, atau lokasi..." class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-biru-500 focus:outline-none text-base sm:text-sm shadow-sm">
+    <main class="isi isi-peta">
+        <div class="papan-peta">
+            <!-- CARI & KATEGORI -->
+            <div class="peta-saring">
+                <div class="relative">
+                    <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" aria-hidden="true"><use href="img/ikon.svg#cari"></use></svg>
+                    <input type="search" id="input-cari-peta" aria-label="Cari lokasi di peta" placeholder="Cari toko atau pemilik" class="w-full h-12 pl-11 pr-3 rounded-lg bg-biru-50 text-base">
+                </div>
+                <div class="peta-kategori">
+                    <button onclick="bukaModal('modal-filter-kategori')" class="tombol tombol-tinta shrink-0 !min-h-[44px] !px-4"><svg class="w-5 h-5" aria-hidden="true"><use href="img/ikon.svg#saring"></use></svg>Kategori</button>
+                    <div id="kategori-cepat" class="peta-geser" role="group" aria-label="Saring menurut kategori"></div>
+                </div>
             </div>
 
-            <h2 class="judul-kecil font-bold text-gray-800 mb-1 text-sm flex items-center gap-2">Saring Kategori Peta</h2>
-            <p class="text-xs text-gray-500 mb-3 italic">Ketuk tombol di bawah ini untuk menyaring kategori UMKM / Lahan Tani pada peta.</p>
-            
-            <!-- TOMBOL FILTER KATEGORI (MEMBUKA MODAL) -->
-            <button onclick="bukaModal('modal-filter-kategori')" class="bg-white border border-gray-300 hover:border-biru-500 hover:bg-biru-50 text-gray-700 font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm transition-colors text-sm w-full sm:w-max">
-                <svg class="w-5 h-5 text-biru-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path></svg>
-                Pilih Kategori Peta
-            </button>
-            
-            <!-- TEMPAT MUNCULNYA TAGS KATEGORI YANG SEDANG AKTIF -->
-            <div id="kategori-terpilih-tags" class="flex flex-wrap gap-2 mt-3 empty:hidden"></div>
-            
-            <!-- TOGGLE GLOBAL TITIK PENTING -->
-            <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between bg-gray-50 p-3 rounded-lg border">
-                <div class="flex flex-col">
-                    <span class="text-sm font-bold text-gray-800 flex items-center gap-2">
-                        <div class="w-3.5 h-3.5 bg-white rounded-full shadow-[0_0_4px_rgba(0,0,0,0.4)] border border-gray-300 inline-block"></div>
-                        Titik Penting Desa
-                    </span>
-                    <span class="text-xs text-gray-500 mt-1 hidden sm:block">Fasilitas umum seperti Masjid, Sekolah, dan Kantor Desa.</span>
+            <!-- PETA -->
+            <div id="map-container" class="peta-wadah isolate">
+                <div id="data-loading-overlay" class="absolute inset-0 bg-white/90 z-[1001] flex flex-col items-center justify-center p-6 text-center transition-opacity duration-200">
+                    <svg class="w-10 h-10 mb-3 text-biru-600 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                    <span class="font-medium">Memuat lokasi toko...</span>
                 </div>
-                <label class="relative inline-flex items-center cursor-pointer shrink-0">
-                    <input type="checkbox" id="toggle-global-titik" aria-label="Tampilkan titik penting desa" class="sr-only peer" checked onchange="toggleVisibilitasTitikPentingGlobal()">
-                    <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition peer-checked:bg-biru-500"></div>
-                </label>
+
+                <div id="map" class="absolute inset-0 z-[10]"></div>
+
+                <button onclick="bukaListTitikPenting()" id="btn-buka-list-titik" class="peta-tombol absolute top-3 right-3 px-3.5"><svg class="w-5 h-5" aria-hidden="true"><use href="img/ikon.svg#pin"></use></svg>Titik penting</button>
+
+                <!-- PETUNJUK SAAT PETA BELUM/TIDAK MENAMPILKAN TOKO -->
+                <button id="petunjuk-peta" onclick="bukaModal('modal-filter-kategori')" class="peta-tombol hidden absolute bottom-7 left-3 max-w-[68%] px-3.5 py-2.5 text-left"></button>
+
+                <div class="absolute bottom-7 right-3 z-[1000] flex flex-col gap-2">
+                    <button id="btn-jenis-peta" onclick="gantiJenisPeta()" aria-pressed="false" class="peta-tombol peta-bulat" title="Ganti ke peta jalan" aria-label="Tampilkan peta jalan"><svg class="w-6 h-6" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg></button>
+                    <button onclick="lihatSeluruhDesa()" class="peta-tombol peta-bulat" title="Lihat seluruh desa" aria-label="Lihat seluruh desa"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"></path></svg></button>
+                    <button onclick="cariLokasiSaya()" class="peta-tombol peta-bulat" title="Temukan lokasi saya" aria-label="Temukan lokasi saya"><svg class="w-6 h-6" aria-hidden="true"><use href="img/ikon.svg#lokasi"></use></svg></button>
+                </div>
             </div>
+
+            <!-- DAFTAR HASIL, TERSAMBUNG DENGAN PIN DI PETA -->
+            <section class="peta-daftar" aria-labelledby="judul-hasil">
+                <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
+                    <h2 id="judul-hasil" class="text-2xl" aria-live="polite">Lokasi</h2>
+                    <button id="btn-hapus-filter" onclick="resetKategoriPeta()" class="hidden min-h-[44px] px-2 font-medium underline underline-offset-4">Hapus filter</button>
+                </div>
+                <ul id="daftar-hasil" class="peta-hasil ringkas"></ul>
+                <button id="btn-semua-hasil" class="hidden tombol tombol-lembut m-3 mt-1"></button>
+            </section>
         </div>
 
-        <!-- WADAH PETA -->
-        <div id="map-container" class="isolate w-full flex-grow relative bg-gray-200 rounded-xl shadow-inner border border-gray-300 overflow-hidden min-h-[50vh] md:min-h-[70vh]">
-            
-            <div id="data-loading-overlay" class="absolute inset-0 bg-white/80 z-[100] flex flex-col items-center justify-center backdrop-blur-sm transition-opacity duration-200">
-                <svg class="w-10 h-10 mb-3 text-biru-600 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                <span class="text-sm font-bold text-biru-800">Menyinkronkan data spasial...</span>
-            </div>
-
-            <div id="map" class="absolute inset-0 z-[10]"></div>
-            
-            <!-- TOMBOL BUKA LIST TITIK PENTING (Kanan Atas) -->
-            <button onclick="bukaListTitikPenting()" id="btn-buka-list-titik" class="absolute top-4 right-4 z-[1000] bg-white text-gray-800 px-3 py-2.5 rounded-lg shadow-[0_4px_10px_rgba(0,0,0,0.15)] border border-gray-200 hover:bg-gray-50 hover:text-red-600 transition flex items-center gap-2 text-xs md:text-xs font-bold backdrop-blur-md bg-opacity-95">
-                <svg class="w-4 h-4 shrink-0" aria-hidden="true"><use href="img/ikon.svg#pin"></use></svg>
-                <span>Daftar Titik Penting</span>
-            </button>
-
-            <!-- PETUNJUK SAAT PETA BELUM/TIDAK MENAMPILKAN TOKO -->
-            <button id="petunjuk-peta" onclick="bukaModal('modal-filter-kategori')" class="hidden absolute bottom-7 left-4 z-[1000] max-w-[65%] bg-white text-gray-800 hover:bg-biru-50 border border-gray-200 shadow-lg rounded-xl px-4 py-3 text-left text-xs md:text-sm font-bold transition-colors"></button>
-
-            <!-- TOMBOL LIVE LOCATION (Kanan Bawah) -->
-            <button onclick="cariLokasiSaya()" class="absolute bottom-6 right-6 z-[1000] bg-white text-blue-600 p-3.5 rounded-full shadow-lg border border-gray-200 hover:bg-gray-100 transition flex items-center justify-center group" title="Temukan Lokasi Saya" aria-label="Temukan lokasi saya">
-                <svg class="w-6 h-6 shrink-0" aria-hidden="true"><use href="img/ikon.svg#lokasi"></use></svg>
-            </button>
-        </div>
-
-        <!-- PANEL REKOMENDASI & STATISTIK TERDEKAT -->
-        <div class="bg-white p-5 md:p-6 rounded-xl shadow-sm border border-gray-200 mt-6 relative z-[20]">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 pb-4 mb-5 gap-3">
-                <div class="flex items-center gap-2">
-                    <div>
-                        <h2 class="judul-kecil font-bold text-gray-800 text-base md:text-lg">Rekomendasi & Statistik Terdekat</h2>
-                        <p class="text-xs md:text-xs text-gray-500">Pilih kategori UMKM untuk melihat opsi terdekat dan statistik keterjangkauannya.</p>
-                    </div>
+        <!-- REKOMENDASI & STATISTIK TERDEKAT -->
+        <section class="bg-white p-5 md:p-7 rounded-3xl mt-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+                <div>
+                    <h2 class="text-2xl md:text-3xl">Rekomendasi & Statistik Terdekat</h2>
+                    <p class="mt-2 text-gray-600">Pilih kategori UMKM untuk melihat opsi terdekat dan statistik keterjangkauannya.</p>
                 </div>
-                
-                <!-- DROPDOWN KATEGORI UMKM -->
                 <div id="wadah-select-kategori" class="shrink-0 hidden">
-                    <select id="select-kategori-statistik" aria-label="Kategori statistik" onchange="window.updateTampilanStatistikKategori()" class="bg-gray-50 border border-gray-300 text-gray-800 text-xs md:text-sm font-bold rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 block p-2.5 shadow-sm cursor-pointer w-full sm:w-auto">
-                        <!-- Pilihan Kategori di-generate oleh JS -->
-                    </select>
+                    <select id="select-kategori-statistik" aria-label="Kategori statistik" onchange="updateTampilanStatistikKategori()" class="h-12 px-3 rounded-lg bg-biru-50 font-medium text-base w-full sm:w-auto cursor-pointer"></select>
                 </div>
             </div>
-
-            <!-- WADAH STATISTIK KIRI DAN KANAN -->
-            <div id="wadah-statistik-terdekat" class="min-h-[120px] flex items-center justify-center">
-                <!-- Tampilan awal saat lokasi belum aktif -->
-                <div class="text-center py-6">
-                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-blue-50 text-blue-500 mb-3 shadow-sm border border-blue-100 animate-pulse">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                    </div>
-                    <p class="text-sm font-medium text-gray-600">Sedang menunggu akses lokasi Anda...</p>
-                    <button onclick="cariLokasiSaya()" class="mt-2 text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors underline">Ketuk di sini jika pop-up akses lokasi tidak muncul</button>
-                </div>
+            <div id="wadah-statistik-terdekat">
+                <p class="font-medium">Sedang menunggu akses lokasi Anda...</p>
+                <button onclick="cariLokasiSaya()" class="min-h-[44px] underline underline-offset-4 text-biru-700 text-left">Ketuk di sini jika pop-up akses lokasi tidak muncul</button>
             </div>
-        </div>
-
+        </section>
     </main>
 
-    <!-- MODAL FILTER KATEGORI UMKM (BARU) -->
-    <div id="modal-filter-kategori" role="dialog" aria-modal="true" aria-label="Filter kategori" class="fixed inset-0 bg-[var(--color-overlay)] z-[1100] hidden flex items-center justify-center p-4 transition-opacity duration-200 opacity-0">
-        <div class="bg-white rounded-2xl w-full max-w-md overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200 flex flex-col max-h-[85vh]">
-            <div class="bg-biru-800 p-4 shrink-0 flex justify-between items-center text-white">
-                <h2 class="judul-kecil text-lg font-bold leading-tight flex items-center gap-2">Filter Kategori</h2>
-                <button data-tutup onclick="tutupModal('modal-filter-kategori')" aria-label="Tutup filter kategori" class="hover:text-red-400 focus:outline-none shrink-0 ml-4">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
+    <!-- MODAL FILTER KATEGORI -->
+    <div id="modal-filter-kategori" role="dialog" aria-modal="true" aria-label="Filter kategori" class="fixed inset-0 bg-[var(--color-overlay)] z-[1100] hidden flex items-center justify-center p-4 opacity-0">
+        <div class="bg-white rounded-3xl w-full max-w-xl overflow-hidden shadow-2xl scale-95 flex flex-col max-h-[88vh]">
+            <div class="px-5 pt-4 shrink-0 flex justify-between items-center">
+                <h2 class="text-2xl">Filter Kategori</h2>
+                <button data-tutup onclick="tutupModal('modal-filter-kategori')" aria-label="Tutup filter kategori" class="w-11 h-11 -mr-2 grid place-items-center rounded-lg"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
-            <div class="p-4 flex-grow overflow-y-auto bg-gray-50">
-                <p class="text-xs text-gray-500 mb-4 italic">Ketuk pada kategori untuk mengaktifkan filter. Anda dapat memilih lebih dari satu.</p>
-                <div id="wadah-kategori-modal" class="flex flex-wrap gap-2.5">
-                    <!-- Digenerate oleh JS -->
-                </div>
-            </div>
-            <div class="p-4 bg-white border-t border-gray-200 shrink-0 flex gap-2">
-                <button onclick="resetKategoriPeta()" class="w-1/3 bg-red-100 hover:bg-red-200 text-red-700 font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm text-sm border border-red-200">Reset</button>
-                <button onclick="tutupModal('modal-filter-kategori')" class="w-2/3 bg-biru-700 hover:bg-biru-800 text-white font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm text-sm">Terapkan</button>
+            <p class="px-5 pb-3 text-gray-600">Ketuk kategori untuk menampilkannya di peta. Anda dapat memilih lebih dari satu.</p>
+            <div id="wadah-kategori-modal" class="px-5 py-1 flex-grow overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+            <div class="p-4 shrink-0 flex gap-2">
+                <button onclick="resetKategoriPeta()" class="tombol tombol-lembut w-1/3">Reset</button>
+                <button onclick="tutupModal('modal-filter-kategori')" class="tombol w-2/3">Terapkan</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL LIST TITIK PENTING -->
-    <div id="modal-list-titik" role="dialog" aria-modal="true" aria-label="Titik penting desa" class="fixed inset-0 bg-[var(--color-overlay)] z-[1100] hidden flex items-center justify-center p-4 transition-opacity duration-200 opacity-0">
-        <div class="bg-white rounded-2xl w-full max-w-sm overflow-hidden shadow-2xl transform scale-95 transition-transform duration-200 flex flex-col max-h-[85vh]">
-            <div class="bg-biru-800 p-4 shrink-0 flex justify-between items-center text-white">
-                <h2 class="judul-kecil text-lg font-bold leading-tight flex items-center gap-2">Titik Penting Desa</h2>
-                <button data-tutup onclick="tutupModal('modal-list-titik')" aria-label="Tutup daftar titik penting" class="hover:text-red-400 focus:outline-none shrink-0 ml-4">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
+    <div id="modal-list-titik" role="dialog" aria-modal="true" aria-label="Titik penting desa" class="fixed inset-0 bg-[var(--color-overlay)] z-[1100] hidden flex items-center justify-center p-4 opacity-0">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl scale-95 flex flex-col max-h-[88vh]">
+            <div class="px-5 pt-4 shrink-0 flex justify-between items-center">
+                <h2 class="text-2xl">Titik Penting Desa</h2>
+                <button data-tutup onclick="tutupModal('modal-list-titik')" aria-label="Tutup daftar titik penting" class="w-11 h-11 -mr-2 grid place-items-center rounded-lg"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
-            <div class="p-4 flex-grow overflow-y-auto bg-gray-50">
-                <p class="text-xs text-gray-500 mb-3 italic">Pilih fasilitas untuk melihat sebaran lokasinya di peta.</p>
-                <div id="wadah-item-titik" class="flex flex-col gap-2.5">
-                    <!-- Digenerate oleh JS -->
-                </div>
-            </div>
-            <div class="p-4 bg-white border-t border-gray-200 shrink-0">
-                <button onclick="tutupModal('modal-list-titik')" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2.5 px-4 rounded-xl transition-colors shadow-sm text-sm">Tutup Daftar</button>
-            </div>
+            <label class="mx-5 mb-2 min-h-[48px] flex items-center justify-between gap-4 cursor-pointer">
+                <span>Tampilkan di peta <span class="block text-sm text-gray-600">Masjid, sekolah, dan kantor desa</span></span>
+                <input type="checkbox" id="toggle-global-titik" checked onchange="toggleVisibilitasTitikPentingGlobal()" class="w-6 h-6 shrink-0 accent-[#1f49d6]">
+            </label>
+            <div id="wadah-item-titik" class="px-3 pb-4 flex-grow overflow-y-auto"></div>
         </div>
     </div>
 
@@ -211,615 +170,399 @@
 
     <!-- SCRIPT KHUSUS PETA & SPASIAL -->
     <script>
-        let petaLeaflet, layerGrupMarker, layerGrupTitik;
-        let dataTokoPeta = [];
-        let geojsonTani = null; 
-        
-        let kategoriAktif = [], markerLokasiSaya = null, circleLokasiSaya = null;
-        let targetTokoBukaPopup = null, targetLokasi = null;
-        
-        // VARIABEL PENYIMPANAN DATA TITIK & LOKASI PENGGUNA
-        let dataTitikPentingList = []; 
-        let isTitikPentingVisible = true;
-        let userLatLng = null; 
-        let isDataTokoLoaded = false; 
-        window.cacheStatistikKategori = {}; 
-
+        // Kategori yang bisa disaring di peta. Warnanya mengikuti kelompok usaha di css/tema.css.
+        const WARNA = { makan: "#cf2f1b", belanja: "#b81f73", jasa: "#1f49d6", tani: "#0b7a3c" };
         const KATEGORI_WARNA = {
-            "Makanan": "#ef4444", "Minuman": "#3b82f6", "Bengkel": "#4b5563",
-            "Kelontong": "#eab308", "Konter Pulsa": "#8b5cf6", "Laundry": "#0ea5e9",
-            "ATK": "#d946ef", "Makanan Hewan": "#f97316", "Kosmetik": "#ec4899",
-            "Alat & Bahan Pertanian": "#14b8a6", "Pakaian": "#f43f5e", 
-            "Pangkas Rambut": "#6366f1", "Fresh Food": "#84cc16", 
-            "Frozen Food": "#0ea5e9", "Alat & Pakan Ternak": "#f59e0b",
-            "Sablon": "#a855f7", "Service HP": "#06b6d4", "Toko Hadiah": "#f472b6", "Cuci Kendaraan": "#0369a1",
-            "Tani Sawah": "#eab308", "Tani Sayur": "#22c55e"
+            "Makanan": WARNA.makan, "Minuman": WARNA.makan, "Fresh Food": WARNA.makan, "Frozen Food": WARNA.makan,
+            "Kelontong": WARNA.belanja, "ATK": WARNA.belanja, "Kosmetik": WARNA.belanja, "Pakaian": WARNA.belanja, "Toko Hadiah": WARNA.belanja,
+            "Konter Pulsa": WARNA.jasa, "Service HP": WARNA.jasa, "Laundry": WARNA.jasa, "Cuci Kendaraan": WARNA.jasa, "Bengkel": WARNA.jasa, "Pangkas Rambut": WARNA.jasa, "Sablon": WARNA.jasa,
+            "Alat & Bahan Pertanian": WARNA.tani, "Alat & Pakan Ternak": WARNA.tani, "Makanan Hewan": WARNA.tani,
+            "Tani Sawah": "#ffb800", "Tani Sayur": "#3ddc6b"
         };
-        const WARNA_DEFAULT = "#6b7280";
-        // Sisakan ruang di atas popup agar tidak tertutup tombol "Daftar Titik Penting"
-        const OPSI_POPUP = { autoPanPaddingTopLeft: [10, 64], autoPanPaddingBottomRight: [10, 10] };
+        // Sisakan ruang di atas popup agar tidak tertutup tombol; di HP tombol zoom ikut dihindari
+        const OPSI_POPUP = { minWidth: 232, maxWidth: 260, autoPanPaddingTopLeft: [10, innerWidth < 640 ? 108 : 64], autoPanPaddingBottomRight: [64, 10] };
+        const RUANG_DESA = { paddingTopLeft: [8, 48], paddingBottomRight: [56, 8] }; // agar desa tidak tertutup tombol
+        const TAMPAK_AWAL = [[-3.925302, 119.891833], 14];
 
-        function formatJarakText(distMeter) {
-            if (distMeter > 1000) {
-                return (distMeter / 1000).toFixed(1) + ' km';
-            }
-            return Math.round(distMeter) + ' m';
+        let petaLeaflet, layerGrupMarker, layerGrupTani, layerGrupTitik, layerPeta, garisDusun, batasDesa;
+        let daftarLokasi = [];        // semua toko dan lahan tani, masing-masing dengan layer petanya
+        let dataTitikPentingList = [];
+        let kategoriAktif = [];
+        let userLatLng = null, markerLokasiSaya = null, circleLokasiSaya = null;
+        let isDataTokoLoaded = false, petaJalan = false;
+        let cacheStatistikKategori = {};
+
+        const el = id => document.getElementById(id);
+        const ikon = (nama, kelas = "w-5 h-5") => `<svg class="${kelas}" aria-hidden="true"><use href="img/ikon.svg#${nama}"></use></svg>`;
+        const gambarLokasi = kat => ({ "tani sawah": "img/3d/sawah.webp", "tani sayur": "img/3d/sayur.webp" })[kat.toLowerCase()] || gambarKategori(kat);
+        const formatJarakText = meter => meter >= 1000 ? (meter / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(meter) + " m";
+        const jarakDari = l => userLatLng ? userLatLng.distanceTo([l.lat, l.lng]) : null;
+
+        // ---------- PIN & POPUP ----------
+
+        function buatPin(kategori) {
+            return L.divIcon({
+                className: "pin-toko",
+                html: `<span data-grup="${grupKategori(kategori)}"><img src="${gambarLokasi(kategori)}" width="30" height="30" alt=""></span>`,
+                iconSize: [40, 48], iconAnchor: [20, 48], popupAnchor: [0, -44]
+            });
         }
 
-        // Dijalankan setiap popup dibuka. Jarak diisi sebelum popup digambar agar posisinya pas.
-        function isiPopup(html) {
-            const wadah = document.createElement('div');
-            wadah.innerHTML = html;
-            const jarak = wadah.querySelector('.jarak-live');
-            if (userLatLng && jarak) {
-                const meter = userLatLng.distanceTo(L.latLng(jarak.dataset.lat, jarak.dataset.lng));
-                jarak.innerHTML = `Jarak dari lokasi Anda: <strong>${formatJarakText(meter)}</strong>`;
-                jarak.classList.remove('hidden');
-            }
+        // Dibuat setiap popup dibuka, sehingga jarak dan status buka selalu terbaru.
+        function isiPopup({ nama, grup, isi = "", lat, lng, tautan = "" }) {
+            const meter = jarakDari({ lat, lng });
+            const wadah = document.createElement("div");
+            wadah.innerHTML = `
+                <h3 class="popup-judul" ${grup ? `data-grup="${grup}"` : ""}>${amanHtml(nama)}</h3>
+                <div class="popup-isi">
+                    ${isi}
+                    <p class="jarak-live" data-lat="${lat}" data-lng="${lng}" ${meter === null ? "hidden" : ""}>Jarak dari lokasi Anda: <strong>${formatJarakText(meter || 0)}</strong></p>
+                    ${tautan}
+                    <a class="popup-tombol utama" href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">${ikon("panah")}Rute di Google Maps</a>
+                </div>`;
             return wadah;
         }
 
-        function buatMarkerSVG(warnaHex) {
-            return L.divIcon({
-                className: "bg-transparent",
-                html: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="36" height="36" style="filter: drop-shadow(2px 4px 4px rgba(0,0,0,0.4));"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="${warnaHex}" stroke="#ffffff" stroke-width="1.5"/></svg>`,
-                iconSize: [36, 36], iconAnchor: [18, 36], popupAnchor: [0, -32] 
+        function popupToko({ toko, nama, kat, lat, lng }) {
+            const tautan = kat.length ? `<a class="popup-tombol" href="katalog.html?${amanHtml(new URLSearchParams({ jenis: kat[0], toko: nama, lokasi: toko["Lokasi Toko"] }))}">Buka katalog</a>` : "";
+            const pemilik = (toko["Nama Pemilik"] || "").trim();
+            return isiPopup({
+                nama, lat, lng, tautan, grup: grupKategori(kat[0]),
+                isi: `${pemilik ? `<p>${amanHtml(pemilik)}</p>` : ""}<div class="popup-baris">${lencanaKategori(toko)}${getStatusBukaTutup(toko)}</div>`
             });
         }
 
-        function buatTitikPutihIcon() {
-            return L.divIcon({
-                className: "bg-transparent marker-titik-penting",
-                html: `<div class="w-4 h-4 bg-white rounded-full shadow-[0_0_6px_rgba(0,0,0,0.9)] border border-gray-300 cursor-pointer transition duration-200 origin-center"></div>`,
-                iconSize: [16, 16],
-                iconAnchor: [8, 8],
-                popupAnchor: [0, -10]
+        // ---------- MENYUSUN DATA ----------
+
+        function susunToko(data) {
+            return data.map(toko => {
+                const [lat, lng] = (toko["Lokasi Toko"] || "").split(",").map(parseFloat);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+                const kat = daftarKategori(toko), l = { toko, kat, lat, lng, nama: toko["Nama Toko"] || "Toko Warga" };
+                l.layer = L.marker([lat, lng], { icon: buatPin(kat[0] || ""), title: l.nama, alt: l.nama }).bindPopup(() => popupToko(l), OPSI_POPUP);
+                return l;
+            }).filter(Boolean);
+        }
+
+        function susunTani(geo) {
+            return ((geo && geo.features) || []).filter(f => f.geometry).map(fitur => {
+                const jenis = (fitur.properties || {})["Jenis Tani"] || "Hasil Tani";
+                const warna = KATEGORI_WARNA[Object.keys(KATEGORI_WARNA).find(k => k.toLowerCase() === jenis.toLowerCase())] || "#3ddc6b";
+                const layer = L.geoJSON(fitur, { style: { color: warna, weight: 3, fillColor: warna, fillOpacity: 0.4 } });
+                const { lat, lng } = layer.getBounds().getCenter();
+                const pin = L.marker([lat, lng], { icon: buatPin(jenis), title: jenis, alt: jenis });
+                const popup = () => isiPopup({ nama: jenis, lat, lng, grup: "tani", isi: "<p>Area Lahan Pertanian Desa</p>", tautan: '<a class="popup-tombol" href="tani.html">Lihat hasil tani</a>' });
+                layer.bindPopup(popup, OPSI_POPUP);
+                pin.bindPopup(popup, OPSI_POPUP);
+                return { tani: true, kat: [jenis], lat, lng, nama: jenis, layer, pin };
             });
         }
 
-        // ==========================================
-        // FUNGSI MODAL FILTER KATEGORI UMKM BARU
-        // ==========================================
-        window.resetKategoriPeta = function() {
+        // ---------- KATEGORI ----------
+
+        function pasangTombolKategori() {
+            const jumlah = kat => daftarLokasi.filter(l => l.tani ? l.nama.toLowerCase() === kat.toLowerCase() : punyaKategori(l.toko, kat)).length;
+            const semua = Object.keys(KATEGORI_WARNA).map(kat => ({ kat, n: jumlah(kat) }));
+            el("wadah-kategori-modal").innerHTML = semua.map(({ kat, n }) =>
+                `<button type="button" data-kategori="${amanHtml(kat)}" aria-pressed="false" class="petak-saring"><img src="${gambarLokasi(kat)}" width="56" height="56" loading="lazy" alt=""><span>${amanHtml(kat)}</span><b>${n}</b></button>`).join("");
+            el("kategori-cepat").innerHTML = semua.filter(k => k.n).sort((a, b) => b.n - a.n).map(({ kat, n }) =>
+                `<button type="button" data-kategori="${amanHtml(kat)}" aria-pressed="false" class="keping"><img src="${gambarLokasi(kat)}" width="32" height="32" alt="">${amanHtml(kat)} <b>${n}</b></button>`).join("");
+        }
+
+        function renderTombolKategoriPeta() {
+            document.querySelectorAll("[data-kategori]").forEach(b => b.setAttribute("aria-pressed", kategoriAktif.includes(b.dataset.kategori)));
+        }
+
+        // Kategori yang dipilih dari jendela filter atau tautan bisa berada di luar layar.
+        function gulirKeKategori() {
+            const baris = el("kategori-cepat"), aktif = baris.querySelector('[aria-pressed="true"]');
+            if (aktif) baris.scrollLeft = aktif.offsetLeft - 8;
+        }
+
+        function pilihKategoriPeta(kat) {
+            kategoriAktif = kategoriAktif.includes(kat) ? kategoriAktif.filter(k => k !== kat) : [...kategoriAktif, kat];
+            terapkanFilterPeta();
+            if (kategoriAktif.includes(kat) && cacheStatistikKategori[kat]) {
+                el("select-kategori-statistik").value = kat;
+                updateTampilanStatistikKategori();
+            }
+        }
+
+        function resetKategoriPeta() {
             kategoriAktif = [];
-            window.renderTombolKategoriPeta();
-            window.terapkanFilterPeta();
-        };
+            el("input-cari-peta").value = "";
+            terapkanFilterPeta();
+        }
 
-        window.renderTombolKategoriPeta = function() {
-            const wadahModal = document.getElementById('wadah-kategori-modal');
-            const wadahTags = document.getElementById('kategori-terpilih-tags');
-            
-            let htmlModal = "";
-            let htmlTags = "";
+        // ---------- FILTER & DAFTAR HASIL ----------
 
-            Object.keys(KATEGORI_WARNA).forEach(kat => {
-                const warnaPin = KATEGORI_WARNA[kat];
-                const isAktif = kategoriAktif.includes(kat);
-                
-                const styleNormal = `border-color: ${warnaPin}; color: #1b1f5e; background-color: #fff;`;
-                const styleAktif = `border-color: #1b1f5e; background-color: #1b1f5e; color: #fff;`;
-                
-                // Render tombol untuk di dalam modal
-                htmlModal += `<button onclick="window.pilihKategoriPeta('${kat}')" class="border-2 font-bold py-2 px-4 rounded-full text-xs transition shadow-sm flex items-center gap-1.5 focus:outline-none" style="${isAktif ? styleAktif : styleNormal}"><span class="inline-block w-2.5 h-2.5 rounded-full" style="background-color: ${warnaPin};"></span>${kat}</button>`;
-                
-                // Render tag penanda di halaman utama
-                if (isAktif) {
-                    htmlTags += `<span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full text-white shadow-sm" style="background-color: ${warnaPin};">${kat} <button onclick="window.pilihKategoriPeta('${kat}')" aria-label="Hapus filter ${kat}" class="hover:text-red-200 ml-1">✕</button></span>`;
-                }
+        let hasil = [];
+
+        function terapkanFilterPeta() {
+            const teks = el("input-cari-peta").value.toLowerCase().trim(), adaFilter = Boolean(teks || kategoriAktif.length);
+            renderTombolKategoriPeta();
+
+            // Toko sengaja baru ditampilkan setelah ada filter atau pencarian.
+            hasil = !adaFilter ? [] : daftarLokasi.filter(l =>
+                (!teks || (l.tani ? l.nama.toLowerCase().includes(teks) : cocokPencarian(l.toko, teks))) &&
+                (!kategoriAktif.length || kategoriAktif.some(k => l.tani ? k.toLowerCase() === l.nama.toLowerCase() : punyaKategori(l.toko, k))));
+
+            petaLeaflet.closePopup();
+            layerGrupMarker.clearLayers();
+            layerGrupTani.clearLayers();
+            layerGrupMarker.addLayers(hasil.map(l => l.pin || l.layer));
+            hasil.filter(l => l.tani).forEach(l => layerGrupTani.addLayer(l.layer));
+
+            const petunjuk = el("petunjuk-peta");
+            petunjuk.innerText = adaFilter ? "Tidak ada lokasi yang cocok. Ubah kategori" : "Pilih kategori untuk menampilkan toko di peta";
+            petunjuk.classList.toggle("hidden", hasil.length > 0);
+            el("btn-hapus-filter").classList.toggle("hidden", !adaFilter);
+            el("daftar-hasil").classList.add("ringkas");
+            tampilkanHasil(adaFilter);
+        }
+
+        function tampilkanHasil(adaFilter = true) {
+            const daftar = el("daftar-hasil"), semua = el("btn-semua-hasil");
+            if (userLatLng) hasil.sort((a, b) => jarakDari(a) - jarakDari(b));
+            el("judul-hasil").innerText = hasil.length ? `${hasil.length} lokasi` : "Lokasi";
+            daftar.innerHTML = hasil.length ? hasil.map((l, i) => {
+                const meter = jarakDari(l), pemilik = l.tani ? "" : (l.toko["Nama Pemilik"] || "").trim();
+                const rincian = [pemilik, l.tani ? "Lahan pertanian" : l.kat.join(", ")].filter(Boolean).join(" · ");
+                return `<li><button type="button" data-i="${i}">
+                    <img src="${gambarLokasi(l.kat[0] || "")}" width="44" height="44" loading="lazy" alt="">
+                    <span class="teks"><strong>${amanHtml(l.nama)}</strong><span>${amanHtml(rincian)}</span></span>
+                    <span class="ujung">${meter === null ? "" : `<b>${formatJarakText(meter)}</b>`}${l.tani ? "" : getStatusBukaTutup(l.toko)}</span>
+                </button></li>`;
+            }).join("") : `<li class="px-4 pb-4 text-gray-600">${adaFilter ? "Tidak ada lokasi yang cocok. Coba kata atau kategori lain." : "Pilih kategori atau ketik nama toko. Lokasinya muncul di sini dan di peta."}</li>`;
+            semua.innerText = `Tampilkan semua ${hasil.length} lokasi`;
+            semua.classList.toggle("hidden", hasil.length <= 5 || !daftar.classList.contains("ringkas"));
+        }
+
+        function bukaLokasi(l) {
+            if (l.tani) petaLeaflet.fitBounds(l.layer.getBounds(), { maxZoom: 17, animate: false });
+            else petaLeaflet.setView([l.lat, l.lng], 18, { animate: false });
+            l.layer.openPopup();
+        }
+
+        function gulirKePeta() {
+            const tenang = matchMedia("(prefers-reduced-motion: reduce)").matches;
+            el("map-container").scrollIntoView({ behavior: tenang ? "auto" : "smooth", block: "nearest" });
+        }
+
+        // Baris daftar yang popupnya sedang terbuka ikut ditandai.
+        function tandaiHasil(layer) {
+            const daftar = el("daftar-hasil");
+            daftar.querySelectorAll("[aria-current]").forEach(b => b.removeAttribute("aria-current"));
+            const i = layer ? hasil.findIndex(l => l.layer === layer || l.pin === layer || (l.tani && l.layer.hasLayer(layer))) : -1;
+            const baris = daftar.querySelector(`[data-i="${i}"]`);
+            if (!baris) return;
+            baris.setAttribute("aria-current", "true");
+            if (daftar.scrollHeight > daftar.clientHeight) daftar.scrollTop = baris.offsetTop - daftar.offsetTop - 60;
+        }
+
+        // ---------- TOMBOL DI ATAS PETA ----------
+
+        function cariLokasiSaya() {
+            petaLeaflet.locate({ setView: true, maxZoom: 16 });
+        }
+
+        function lihatSeluruhDesa() {
+            petaLeaflet.closePopup();
+            if (batasDesa) petaLeaflet.fitBounds(batasDesa, RUANG_DESA); else petaLeaflet.setView(...TAMPAK_AWAL);
+        }
+
+        function gantiJenisPeta() {
+            petaJalan = !petaJalan;
+            layerPeta.setUrl(`https://{s}.google.com/vt?lyrs=${petaJalan ? "m" : "s"}&x={x}&y={y}&z={z}`);
+            if (garisDusun) garisDusun.setStyle({ color: petaJalan ? "#1b1f5e" : "#ffcb2e" });
+            const tombol = el("btn-jenis-peta"), berikut = petaJalan ? "citra satelit" : "peta jalan";
+            tombol.setAttribute("aria-pressed", petaJalan);
+            tombol.title = "Ganti ke " + berikut;
+            tombol.setAttribute("aria-label", "Tampilkan " + berikut);
+        }
+
+        // ---------- TITIK PENTING ----------
+
+        function toggleVisibilitasTitikPentingGlobal() {
+            if (el("toggle-global-titik").checked) layerGrupTitik.addTo(petaLeaflet); else layerGrupTitik.remove();
+        }
+
+        function susunTitikPenting(geo) {
+            ((geo && geo.features) || []).filter(f => f.geometry && f.geometry.coordinates).forEach(fitur => {
+                const [lng, lat] = fitur.geometry.coordinates, nama = (fitur.properties || {})["Jenis_Bangunan"] || "Fasilitas Umum";
+                const marker = L.marker([lat, lng], { icon: L.divIcon({ className: "marker-titik-penting", html: "<span></span>", iconSize: [24, 24] }), title: nama, alt: nama, pane: "titik" })
+                    .bindPopup(() => isiPopup({ nama, lat, lng, isi: "<p>Titik Penting Desa</p>" }), OPSI_POPUP)
+                    .bindTooltip(amanHtml(nama), { permanent: true, direction: "right", offset: [6, 0], className: "label-titik", pane: "titik" });
+                layerGrupTitik.addLayer(marker);
+                dataTitikPentingList.push({ nama, lat, lng, marker });
             });
-            
-            wadahModal.innerHTML = htmlModal;
-            wadahTags.innerHTML = htmlTags;
-        };
+        }
 
-        window.pilihKategoriPeta = function(katDipilih) {
-            const index = kategoriAktif.indexOf(katDipilih);
-            if (index > -1) kategoriAktif.splice(index, 1);
-            else kategoriAktif.push(katDipilih);
-            
-            window.renderTombolKategoriPeta();
-            window.terapkanFilterPeta();
-        };
+        function bukaListTitikPenting() {
+            const nama = [...new Set(dataTitikPentingList.map(t => t.nama))].sort((a, b) => a.localeCompare(b));
+            el("wadah-item-titik").innerHTML = nama.length ? nama.map(n => {
+                const jumlah = dataTitikPentingList.filter(t => t.nama === n).length;
+                return `<button data-nama="${amanHtml(n)}" onclick="fokusTitikPenting(this.dataset.nama)" class="baris-titik"><span>${amanHtml(n)}</span>${jumlah > 1 ? `<b>${jumlah} titik</b>` : ""}${ikon("panah")}</button>`;
+            }).join("") : '<p class="px-2 py-4">Data tidak tersedia.</p>';
+            bukaModal("modal-list-titik");
+        }
 
-        window.cariLokasiSaya = function() {
-            if (navigator.geolocation && petaLeaflet) petaLeaflet.locate({setView: true, maxZoom: 16});
-        };
-
-        window.toggleVisibilitasTitikPentingGlobal = function() {
-            const isChecked = document.getElementById('toggle-global-titik').checked;
-            const btnPeta = document.getElementById('btn-buka-list-titik');
-            
-            if (isChecked) {
-                layerGrupTitik.addTo(petaLeaflet);
-                btnPeta.classList.remove('hidden');
-            } else {
-                petaLeaflet.removeLayer(layerGrupTitik);
-                btnPeta.classList.add('hidden');
-            }
-        };
-
-        window.bukaListTitikPenting = function() {
-            const wadah = document.getElementById('wadah-item-titik');
-            let html = "";
-            
-            const uniqueNames = [...new Set(dataTitikPentingList.map(item => item.nama))];
-            uniqueNames.sort((a,b) => a.localeCompare(b));
-            
-            if(uniqueNames.length === 0) {
-                html = `<p class="text-sm text-gray-500 text-center py-4 font-semibold">Data tidak tersedia.</p>`;
-            } else {
-                uniqueNames.forEach(nama => {
-                    const count = dataTitikPentingList.filter(t => t.nama === nama).length;
-                    const labelJumlah = count > 1 ? `<span class="bg-red-100 text-red-700 text-xs px-1.5 py-0.5 rounded-full ml-1 font-black">${count} Titik</span>` : '';
-
-                    html += `
-                        <button data-nama="${amanHtml(nama)}" onclick="fokusTitikPenting(this.dataset.nama)" class="bg-white p-3.5 rounded-xl shadow-sm border border-gray-200 text-left hover:bg-red-50 hover:border-red-300 transition flex items-center justify-between group">
-                            <span class="font-bold text-gray-800 text-sm group-hover:text-red-700 flex items-center gap-1">${amanHtml(nama)} ${labelJumlah}</span>
-                            <span class="text-gray-400 group-hover:text-red-500 text-xs font-bold bg-gray-50 group-hover:bg-red-100 px-2 py-1 rounded">Lihat</span>
-                        </button>
-                    `;
-                });
-            }
-            wadah.innerHTML = html;
-
-            bukaModal('modal-list-titik');
-        };
-
-        window.fokusTitikPenting = function(nama) {
-            tutupModal('modal-list-titik');
-            const items = dataTitikPentingList.filter(t => t.nama === nama);
-            
-            if (items.length > 1) {
-                const latlngs = items.map(item => [item.lat, item.lng]);
-                const bounds = L.latLngBounds(latlngs);
-                petaLeaflet.fitBounds(bounds, { padding: [50, 50], maxZoom: 17 });
-                
-                setTimeout(() => {
-                    items.forEach(item => {
-                        const el = item.marker.getElement();
-                        if (el) {
-                            const dot = el.querySelector('div'); 
-                            if (dot) {
-                                dot.classList.remove('bg-white');
-                                dot.classList.add('bg-red-500', 'scale-[2]', 'animate-pulse', 'border-red-700', '!z-[2000]', 'relative');
-                                setTimeout(() => {
-                                    dot.classList.add('bg-white');
-                                    dot.classList.remove('bg-red-500', 'scale-[2]', 'animate-pulse', 'border-red-700', '!z-[2000]', 'relative');
-                                }, 4000);
-                            }
-                        }
-                    });
-                }, 600);
-            } else if (items.length === 1) {
-                const item = items[0];
-                petaLeaflet.setView([item.lat, item.lng], 18, { animate: false });
-                setTimeout(() => { item.marker.openPopup(); }, 400);
-            }
-        };
-
-        document.addEventListener("DOMContentLoaded", () => {
-            const urlParamsPeta = new URLSearchParams(window.location.search);
-            targetTokoBukaPopup = urlParamsPeta.get('toko'); 
-            targetLokasi = urlParamsPeta.get('lokasi');
-            const adaTarget = Boolean(targetTokoBukaPopup);
-            const filterDariURL = urlParamsPeta.get('filter');
-
-            // Inisialisasi Peta & Layer
-            petaLeaflet = L.map('map').setView([-3.925302, 119.891833], 14);
-            L.tileLayer('https://{s}.google.com/vt?lyrs=s&x={x}&y={y}&z={z}', { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '© Google Maps' }).addTo(petaLeaflet);
-            
-            layerGrupMarker = L.layerGroup().addTo(petaLeaflet); 
-            layerGrupTitik = L.layerGroup().addTo(petaLeaflet);  
-
-            // CARI LOKASI OTOMATIS SAAT HALAMAN DIMUAT
-            petaLeaflet.locate({setView: false});
-
-            // FITUR LOKASI SAYA
-            petaLeaflet.on('locationfound', function(e) {
-                if (markerLokasiSaya) petaLeaflet.removeLayer(markerLokasiSaya);
-                if (circleLokasiSaya) petaLeaflet.removeLayer(circleLokasiSaya);
-                
-                userLatLng = e.latlng;
-                
-                const ikonLokasi = L.divIcon({ className: "bg-transparent", html: `<div class="w-4 h-4 bg-blue-600 border-[3px] border-white rounded-full shadow-md animate-pulse"></div>`, iconSize: [16, 16]});
-                
-                markerLokasiSaya = L.marker(e.latlng, {icon: ikonLokasi}).addTo(petaLeaflet).bindPopup(`<strong>Lokasi Anda</strong>`);
-                circleLokasiSaya = L.circle(e.latlng, e.accuracy / 2, { color: '#3b82f6', fillOpacity: 0.15, weight: 1 }).addTo(petaLeaflet);
-
-                // Cek apakah data CSV toko sudah selesai di-load sebelum menghitung jarak
-                if (isDataTokoLoaded) {
-                    kalkulasiUMKMTerdekat(e.latlng);
-                }
-            });
-
-            // Akses lokasi ditolak atau gagal: jelaskan, jangan biarkan panel menunggu terus
-            petaLeaflet.on('locationerror', function() {
-                if (userLatLng) return;
-                document.getElementById('wadah-statistik-terdekat').innerHTML = `
-                    <div class="text-center py-6">
-                        <p class="text-sm font-bold text-gray-800">Lokasi Anda tidak dapat dibaca.</p>
-                        <p class="text-sm text-gray-600 mt-1">Aktifkan GPS dan izinkan akses lokasi untuk situs ini di pengaturan browser.</p>
-                        <button onclick="cariLokasiSaya()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold py-2.5 px-5 rounded-lg transition-colors">Coba Lagi</button>
-                    </div>`;
-            });
-
-            // Tarik Batas Dusun
-            fetch('data/Batas_Dusun_Talumae.geojson').then(r => r.json()).then(geo => {
-                const pol = L.geoJSON(geo, { style: { color: '#4ade80', weight: 4, dashArray: '6, 6', fillColor: '#ffffff', fillOpacity: 0.1 } }).addTo(petaLeaflet);
-                if (!adaTarget) petaLeaflet.fitBounds(pol.getBounds());
-            }).catch(e => console.log("Batas dusun tidak ada"));
-
-            // Tarik Data Paralel
-            Promise.all([
-                fetchCSV(URL_CSV_TOKO),
-                fetch('data/Lokasi_Petani.geojson').then(r => r.ok ? r.json() : null).catch(() => null),
-                fetch('data/Titik_Penting.geojson').then(r => r.ok ? r.json() : null).catch(() => null)
-            ]).then(([resToko, geoTani, geoTitik]) => {
-                dataTokoPeta = resToko.data;
-                geojsonTani = geoTani;
-                isDataTokoLoaded = true; // Tandai bahwa CSV Toko sudah selesai didownload
-
-                // 1. RENDER TITIK PENTING (MENGGUNAKAN TITIK PUTIH)
-                if (geoTitik && geoTitik.features) {
-                    geoTitik.features.forEach(feature => {
-                        if (!feature.geometry || !feature.geometry.coordinates) return; 
-                        
-                        const lng = feature.geometry.coordinates[0];
-                        const lat = feature.geometry.coordinates[1];
-                        const props = feature.properties || {};
-                        let namaTitik = props["Jenis_Bangunan"] || "Fasilitas Umum";
-
-                        const popupHTML = `
-                            <div class="flex flex-col bg-white rounded-lg overflow-hidden min-w-[200px] shadow-lg">
-                                <div class="p-3 border-b border-gray-100 flex flex-col items-center">
-                                    <span class="bg-gray-800 text-white text-xs font-bold px-2 py-0.5 rounded uppercase shadow-sm mb-1 inline-block">Titik Penting Desa</span>
-                                    <h3 class="font-extrabold text-gray-900 text-base leading-tight text-center">${amanHtml(namaTitik)}</h3>
-                                </div>
-                                <div class="p-3 text-center bg-gray-50 flex flex-col gap-2">
-                                    <div class="jarak-live hidden" data-lat="${lat}" data-lng="${lng}">Menghitung jarak...</div>
-                                    <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" class="inline-block w-full bg-blue-600 hover:bg-blue-700 !text-white font-bold py-2 px-3 rounded-lg transition-colors text-xs shadow-sm flex items-center justify-center gap-1.5">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                        Buka Google Maps
-                                    </a>
-                                </div>
-                            </div>
-                        `;
-                        
-                        const titikMarkerObj = L.marker([lat, lng], { icon: buatTitikPutihIcon() }).bindPopup(() => isiPopup(popupHTML), OPSI_POPUP);
-                        layerGrupTitik.addLayer(titikMarkerObj);
-
-                        dataTitikPentingList.push({
-                            nama: namaTitik,
-                            lat: lat,
-                            lng: lng,
-                            marker: titikMarkerObj
-                        });
-                    });
-                }
-
-                if (filterDariURL) {
-                    if (Object.keys(KATEGORI_WARNA).includes(filterDariURL)) kategoriAktif.push(filterDariURL);
-                    else document.getElementById('input-cari-peta').value = filterDariURL;
-                }
-                if (targetTokoBukaPopup) {
-                    document.getElementById('input-cari-peta').value = targetTokoBukaPopup;
-                }
-
-                window.renderTombolKategoriPeta();
-                
-                // Terpakan filter awal (Sekarang akan merender semua marker jika tidak ada filter)
-                window.terapkanFilterPeta();
-
-                // Hitung ulang statistik jika GPS pengguna berhasil ditangkap lebih cepat dari download CSV
-                if (userLatLng) {
-                    kalkulasiUMKMTerdekat(userLatLng);
-                }
-
-                const overlay = document.getElementById("data-loading-overlay");
-                if (overlay) { overlay.classList.add("opacity-0"); setTimeout(() => overlay.remove(), 500); }
-            }).catch(() => {
-                document.getElementById("data-loading-overlay").innerHTML = pesanGagal('Gagal memuat data. Periksa koneksi Anda.');
-            });
-
-            document.getElementById('input-cari-peta').addEventListener('input', jeda(window.terapkanFilterPeta));
-        });
-
-        window.terapkanFilterPeta = function() {
-            layerGrupMarker.clearLayers(); 
-            const petunjuk = document.getElementById('petunjuk-peta');
-            
-            const teksCari = document.getElementById('input-cari-peta').value.toLowerCase().trim();
-            const filterTeksAda = teksCari !== "";
-            const filterKategoriAda = kategoriAktif.length > 0;
-
-            // CEGAH RENDER UMKM JIKA TIDAK ADA FILTER ATAU PENCARIAN
-            if (!filterTeksAda && !filterKategoriAda) {
-                petunjuk.innerText = 'Pilih kategori untuk menampilkan toko di peta';
-                petunjuk.classList.remove('hidden');
+        function fokusTitikPenting(nama) {
+            tutupModal("modal-list-titik");
+            el("toggle-global-titik").checked = true;
+            toggleVisibilitasTitikPentingGlobal();
+            const titik = dataTitikPentingList.filter(t => t.nama === nama);
+            if (titik.length === 1) {
+                petaLeaflet.setView([titik[0].lat, titik[0].lng], 18, { animate: false });
+                titik[0].marker.openPopup();
                 return;
             }
-
-            // 2. RENDER TITIK UMKM
-            dataTokoPeta.forEach(toko => {
-                const namaToko = toko["Nama Toko"] || "Toko Warga";
-                
-                // Cek kesesuaian Teks & Kategori. Jika filter kosong, nilainya otomatis 'true'
-                const cocokTeks = !filterTeksAda || cocokPencarian(toko, teksCari);
-                const cocokKategori = !filterKategoriAda || kategoriAktif.some(kat => punyaKategori(toko, kat));
-
-                if (cocokTeks && cocokKategori) {
-                    const lokasi = toko["Lokasi Toko"];
-                    if (lokasi && lokasi.includes(',')) {
-                        const lat = parseFloat(lokasi.split(',')[0].trim());
-                        const lng = parseFloat(lokasi.split(',')[1].trim());
-                        if (!isNaN(lat) && !isNaN(lng)) {
-                            const arrKat = daftarKategori(toko);
-                            
-                            let warnaMarker = WARNA_DEFAULT;
-                            const keyWarna = Object.keys(KATEGORI_WARNA).find(k => k.toLowerCase() === (arrKat[0] || "").toLowerCase());
-                            if (keyWarna) warnaMarker = KATEGORI_WARNA[keyWarna];
-                            
-                            let tombolHTML = `<div class="flex flex-col gap-2 w-full mt-1">`;
-                            
-                            tombolHTML += `<div class="jarak-live hidden" data-lat="${lat}" data-lng="${lng}">Menghitung jarak...</div>`;
-                            
-                            if(arrKat.length > 0) {
-                                arrKat.forEach(kat => {
-                                    tombolHTML += `<a href="katalog.html?${amanHtml(new URLSearchParams({ jenis: kat, toko: namaToko, lokasi }))}" class="inline-block w-full text-center bg-white border border-gray-300 hover:bg-biru-600 hover:text-white hover:border-biru-600 text-gray-700 font-bold py-1.5 px-3 rounded transition-colors text-xs shadow-sm">Buka Katalog ${amanHtml(kat)}</a>`;
-                                });
-                            }
-                            
-                            tombolHTML += `
-                                <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" class="inline-block w-full bg-blue-600 hover:bg-blue-700 !text-white font-bold py-1.5 px-3 rounded transition-colors text-xs shadow-sm flex items-center justify-center gap-1.5 mt-1">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                    Buka Google Maps
-                                </a>
-                            `;
-                            tombolHTML += `</div>`;
-
-                            const popup = `<div class="flex flex-col bg-white rounded-lg overflow-hidden min-w-[200px]"><div class="p-3 border-b-4" style="border-color: ${warnaMarker}; background-color: #f9fafb;"><h3 class="font-bold text-gray-900 text-base leading-tight text-center">${amanHtml(namaToko)}</h3></div><div class="p-3 text-center bg-white flex flex-col gap-2">${tombolHTML}</div></div>`;
-                            const marker = L.marker([lat, lng], { icon: buatMarkerSVG(warnaMarker) }).bindPopup(() => isiPopup(popup), OPSI_POPUP);
-                            layerGrupMarker.addLayer(marker);
-                            
-                            // HANYA UNTUK KEBUTUHAN URL PARAMETER SAJA
-                            if (targetTokoBukaPopup && namaToko.toLowerCase() === targetTokoBukaPopup.toLowerCase() && (!targetLokasi || lokasi === targetLokasi)) {
-                                targetTokoBukaPopup = null;
-                                setTimeout(() => { petaLeaflet.setView([lat, lng], 18, { animate: false }); marker.openPopup(); }, 600); 
-                            }
-                        }
-                    }
-                }
+            petaLeaflet.closePopup();
+            petaLeaflet.fitBounds(titik.map(t => [t.lat, t.lng]), { padding: [60, 60], maxZoom: 17, animate: false });
+            titik.forEach(t => {
+                const e = t.marker.getElement();
+                e.classList.add("disorot");
+                setTimeout(() => e.classList.remove("disorot"), 4000);
             });
+        }
 
-            // 3. RENDER POLIGON TANI
-            if (geojsonTani && geojsonTani.features) {
-                geojsonTani.features.forEach(feature => {
-                    if(!feature.geometry) return;
+        // ---------- STATISTIK TERDEKAT ----------
 
-                    const props = feature.properties || {};
-                    const jenisTani = props["Jenis Tani"] || "Hasil Tani"; 
-                    
-                    const cocokTeks = !filterTeksAda || jenisTani.toLowerCase().includes(teksCari);
-                    const cocokKategori = !filterKategoriAda || kategoriAktif.some(k => k.toLowerCase() === jenisTani.toLowerCase());
+        function kalkulasiUMKMTerdekat() {
+            const perKategori = {};
+            daftarLokasi.forEach(l => l.kat.forEach(kat => (perKategori[kat] = perKategori[kat] || []).push({ l, jarak: jarakDari(l) })));
 
-                    if (cocokTeks && cocokKategori) {
-                        let warnaPoli = "#22c55e"; 
-                        if (jenisTani.toLowerCase().includes("sawah")) warnaPoli = "#eab308"; 
-                        if (jenisTani.toLowerCase().includes("sayur")) warnaPoli = "#22c55e"; 
-
-                        const poligon = L.geoJSON(feature, {
-                            style: { color: warnaPoli, weight: 2, fillColor: warnaPoli, fillOpacity: 0.4 }
-                        });
-                        
-                        const center = poligon.getBounds().getCenter();
-
-                        const popupHTML = `
-                            <div class="flex flex-col bg-white rounded-lg overflow-hidden min-w-[200px] shadow-lg">
-                                <div class="p-3 border-b-4 flex flex-col items-center" style="border-color: ${warnaPoli}; background-color: #f0fdf4;">
-                                    <h3 class="font-bold text-gray-900 text-base leading-tight text-center uppercase">${jenisTani}</h3>
-                                </div>
-                                <div class="p-3 text-center bg-white flex flex-col gap-2">
-                                    <p class="text-xs text-gray-500 mb-1">Area Lahan Pertanian Desa</p>
-                                    
-                                    <div class="jarak-live hidden" data-lat="${center.lat}" data-lng="${center.lng}">Menghitung jarak...</div>
-                                    
-                                    <a href="tani.html?filter=${encodeURIComponent(jenisTani)}" class="inline-block w-full bg-biru-700 hover:bg-biru-800 !text-white font-bold py-2 px-3 rounded transition-colors text-xs shadow-sm flex items-center justify-center gap-1.5 mt-1">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                        Bursa Tani
-                                    </a>
-                                    <a href="https://www.google.com/maps?q=${center.lat},${center.lng}" target="_blank" class="inline-block w-full bg-blue-600 hover:bg-blue-700 !text-white font-bold py-2 px-3 rounded transition-colors text-xs shadow-sm flex items-center justify-center gap-1.5 mt-1">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                                        Google Maps
-                                    </a>
-                                </div>
-                            </div>
-                        `;
-                        
-                        poligon.bindPopup(() => isiPopup(popupHTML), OPSI_POPUP);
-                        layerGrupMarker.addLayer(poligon);
-                    }
-                });
-            }
-
-            petunjuk.innerText = 'Tidak ada lokasi yang cocok. Ubah kategori';
-            petunjuk.classList.toggle('hidden', layerGrupMarker.getLayers().length > 0);
-        };
-
-        // =========================================================
-        // LOGIKA PENELITIAN & PERHITUNGAN STATISTIK DENGAN DROPDOWN
-        // =========================================================
-        window.kalkulasiUMKMTerdekat = function(posisiUser) {
-            let dataPerKategori = {};
-
-            // 1. Kumpulkan data jarak seluruh Toko UMKM
-            dataTokoPeta.forEach(toko => {
-                const lokasi = toko["Lokasi Toko"];
-                const nama = toko["Nama Toko"];
-                
-                if (lokasi && lokasi.includes(',')) {
-                    const lat = parseFloat(lokasi.split(',')[0].trim());
-                    const lng = parseFloat(lokasi.split(',')[1].trim());
-                    if (!isNaN(lat) && !isNaN(lng)) {
-                        const dist = posisiUser.distanceTo(L.latLng(lat, lng));
-                        daftarKategori(toko).forEach(kat => {
-                            if (!dataPerKategori[kat]) dataPerKategori[kat] = [];
-                            dataPerKategori[kat].push({ nama: nama, jarak: dist, lat: lat, lng: lng });
-                        });
-                    }
-                }
-            });
-
-            // 2. Kumpulkan data jarak seluruh Poligon Pertanian
-            if (geojsonTani && geojsonTani.features) {
-                geojsonTani.features.forEach(feature => {
-                    const props = feature.properties || {};
-                    const kat = props["Jenis Tani"] || "Hasil Tani";
-                    
-                    if(feature.geometry) {
-                        const tempLayer = L.geoJSON(feature);
-                        const center = tempLayer.getBounds().getCenter();
-                        const dist = posisiUser.distanceTo(center);
-
-                        if (!dataPerKategori[kat]) dataPerKategori[kat] = [];
-                        dataPerKategori[kat].push({ nama: "Area " + kat, jarak: dist, lat: center.lat, lng: center.lng });
-                    }
-                });
-            }
-
-            // 3. Olah Statistik Agregat per Kategori
-            window.cacheStatistikKategori = {};
-            Object.keys(dataPerKategori).forEach(kat => {
-                const list = dataPerKategori[kat];
-                list.sort((a, b) => a.jarak - b.jarak); // Urutkan dari yang paling dekat
-
-                const count = list.length;
-                const nearest = list[0];
-                const farthest = list[list.length - 1];
-                const totalDist = list.reduce((sum, item) => sum + item.jarak, 0);
-                const avgDist = totalDist / count;
-
-                window.cacheStatistikKategori[kat] = {
-                    count: count,
-                    nearest: nearest,
-                    farthestJarak: farthest.jarak,
-                    avgJarak: avgDist
+            cacheStatistikKategori = {};
+            Object.entries(perKategori).forEach(([kat, daftar]) => {
+                daftar.sort((a, b) => a.jarak - b.jarak);
+                cacheStatistikKategori[kat] = {
+                    jumlah: daftar.length, terdekat: daftar[0], terjauh: daftar[daftar.length - 1].jarak,
+                    rata: daftar.reduce((n, d) => n + d.jarak, 0) / daftar.length
                 };
             });
 
-            // Isikan Opsi ke Dropdown
-            const selectEl = document.getElementById('select-kategori-statistik');
-            const containerSelect = document.getElementById('wadah-select-kategori');
-            let optionsHTML = "";
-            
-            // Urutkan abjad kategori di dropdown
-            const sortedKategori = Object.keys(window.cacheStatistikKategori).sort((a,b) => a.localeCompare(b));
-
-            if(sortedKategori.length > 0) {
-                sortedKategori.forEach(kat => {
-                    optionsHTML += `<option value="${amanHtml(kat)}">${amanHtml(kat)}</option>`;
-                });
-                selectEl.innerHTML = optionsHTML;
-                containerSelect.classList.remove('hidden');
-                
-                // Tampilkan statistik kategori pertama secara default
-                window.updateTampilanStatistikKategori();
-            } else {
-                document.getElementById('wadah-statistik-terdekat').innerHTML = `<div class="w-full text-center py-6"><p class="text-sm text-gray-500 font-semibold">Toko atau UMKM belum ditambahkan ke dalam sistem.</p></div>`;
+            const nama = Object.keys(cacheStatistikKategori).sort((a, b) => a.localeCompare(b));
+            if (!nama.length) {
+                el("wadah-statistik-terdekat").innerHTML = "<p>Toko atau UMKM belum ditambahkan ke dalam sistem.</p>";
+                return;
             }
-        };
+            const pilih = el("select-kategori-statistik"), sebelumnya = pilih.value || kategoriAktif[0];
+            pilih.innerHTML = nama.map(k => `<option value="${amanHtml(k)}">${amanHtml(k)}</option>`).join("");
+            if (nama.includes(sebelumnya)) pilih.value = sebelumnya;
+            el("wadah-select-kategori").classList.remove("hidden");
+            updateTampilanStatistikKategori();
+        }
 
-        window.updateTampilanStatistikKategori = function() {
-            const selectEl = document.getElementById('select-kategori-statistik');
-            const katDipilih = selectEl.value;
-            const data = window.cacheStatistikKategori[katDipilih];
-            const wadah = document.getElementById('wadah-statistik-terdekat');
-
-            if (!data) return;
-
-            // Cari warna sesuai kategori
-            const keyWarna = Object.keys(KATEGORI_WARNA).find(k => k.toLowerCase() === katDipilih.toLowerCase());
-            const warnaPin = keyWarna ? KATEGORI_WARNA[keyWarna] : WARNA_DEFAULT;
-
-            const html = `
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
-                    
-                    <!-- SISI KIRI: TOKO TERDEKAT -->
-                    <div class="bg-blue-50/60 rounded-2xl p-5 border border-blue-200/80 shadow-sm relative overflow-hidden flex flex-col justify-between group">
-                                                <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <span class="text-xs font-extrabold uppercase  text-blue-800 bg-blue-100 px-2.5 py-1 rounded-full border border-blue-200/50">Toko Terdekat</span>
-                                <span class="text-xs font-black text-blue-700 bg-white px-2.5 py-1 rounded-lg border border-blue-100 shadow-2xs">${formatJarakText(data.nearest.jarak)}</span>
-                            </div>
-                            <h4 class="font-extrabold text-gray-900 text-lg leading-snug my-1 truncate" title="${amanHtml(data.nearest.nama)}">${amanHtml(data.nearest.nama)}</h4>
-                            <p class="text-xs text-gray-500">Paling dekat dari posisi Anda untuk kategori <strong class="text-gray-700">${amanHtml(katDipilih)}</strong>.</p>
+        function updateTampilanStatistikKategori() {
+            const kat = el("select-kategori-statistik").value, d = cacheStatistikKategori[kat];
+            if (!d) return;
+            const satuan = d.terdekat.l.tani ? "lahan" : "toko";
+            el("wadah-statistik-terdekat").innerHTML = `
+                <div class="terdekat" data-grup="${grupKategori(kat)}">
+                    <div class="terdekat-toko">
+                        <img src="${gambarLokasi(kat)}" width="96" height="96" alt="">
+                        <div class="min-w-0">
+                            <p>Paling dekat dari posisi Anda</p>
+                            <h3>${amanHtml(d.terdekat.l.nama)}</h3>
+                            <p class="font-medium">${formatJarakText(d.terdekat.jarak)}</p>
                         </div>
-                        <div class="mt-5 pt-3 border-t border-blue-200/60 flex justify-end">
-                            <button onclick="fokusKeTokoDariStatistik()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2 group-hover:shadow-md">
-                                <span>Lihat di Peta</span>
-                            </button>
-                        </div>
+                        <button onclick="fokusKeTokoDariStatistik()" class="tombol tombol-putih">${ikon("pin")}Lihat di Peta</button>
                     </div>
+                    <dl>
+                        <div><dt>Jumlah</dt><dd>${d.jumlah} <small>${satuan}</small></dd></div>
+                        <div><dt>Rata-rata jarak</dt><dd>${formatJarakText(d.rata)}</dd></div>
+                        <div><dt>Terjauh</dt><dd>${formatJarakText(d.terjauh)}</dd></div>
+                    </dl>
+                </div>`;
+        }
 
-                    <!-- SISI KANAN: STATISTIK KATEGORI -->
-                    <div class="bg-gray-50 rounded-2xl p-5 border border-gray-200 shadow-sm flex flex-col justify-between">
-                        <div class="mb-3 border-b border-gray-200/80 pb-2 flex items-center justify-between">
-                            <span class="text-xs font-extrabold uppercase  text-gray-400">Statistik Kategori</span>
-                            <span class="text-xs font-extrabold text-gray-700 bg-white px-2 py-0.5 rounded border border-gray-200">${amanHtml(katDipilih)}</span>
-                        </div>
-                        
-                        <div class="grid grid-cols-3 gap-2.5 text-center my-auto">
-                            <!-- Jumlah UMKM -->
-                            <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-2xs flex flex-col justify-center">
-                                <span class="text-xs  font-bold text-gray-400 uppercase block mb-1">Jumlah</span>
-                                <span class="text-sm sm:text-base md:text-lg font-black text-gray-800">${data.count} <span class="text-xs font-medium text-gray-500">Toko</span></span>
-                            </div>
-                            
-                            <!-- Rata-Rata Jarak -->
-                            <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-2xs flex flex-col justify-center">
-                                <span class="text-xs  font-bold text-gray-400 uppercase block mb-1">Rata-Rata</span>
-                                <span class="text-sm sm:text-base md:text-lg font-black text-biru-700">${formatJarakText(data.avgJarak)}</span>
-                            </div>
-                            
-                            <!-- Jarak Terjauh -->
-                            <div class="bg-white p-3 rounded-xl border border-gray-100 shadow-2xs flex flex-col justify-center">
-                                <span class="text-xs  font-bold text-gray-400 uppercase block mb-1">Terjauh</span>
-                                <span class="text-sm sm:text-base md:text-lg font-black text-red-600">${formatJarakText(data.farthestJarak)}</span>
-                            </div>
-                        </div>
-                    </div>
+        function fokusKeTokoDariStatistik() {
+            const kat = el("select-kategori-statistik").value;
+            kategoriAktif = Object.keys(KATEGORI_WARNA).filter(k => k.toLowerCase() === kat.toLowerCase());
+            el("input-cari-peta").value = kategoriAktif.length ? "" : kat;
+            terapkanFilterPeta();
+            gulirKeKategori();
+            gulirKePeta();
+            bukaLokasi(cacheStatistikKategori[kat].terdekat.l);
+        }
 
-                </div>
-            `;
+        // ---------- MULAI ----------
 
-            wadah.innerHTML = html;
-            wadah.className = "w-full";
-        };
+        document.addEventListener("DOMContentLoaded", () => {
+            const param = new URLSearchParams(location.search);
+            const filterURL = param.get("filter"), tokoURL = param.get("toko"), lokasiURL = param.get("lokasi");
 
-        // FUNGSI UNTUK FOKUS KE TOKO TANPA MEMBUKA POPUP DAN MENYESUAIKAN FILTER
-        window.fokusKeTokoDariStatistik = function() {
-            const kategoriToko = document.getElementById('select-kategori-statistik').value;
-            const { nama: namaToko, lat, lng } = window.cacheStatistikKategori[kategoriToko].nearest;
+            petaLeaflet = L.map("map", { zoomControl: false }).setView(...TAMPAK_AWAL);
+            L.control.zoom({ position: "topleft", zoomInTitle: "Perbesar", zoomOutTitle: "Perkecil" }).addTo(petaLeaflet);
+            layerPeta = L.tileLayer("https://{s}.google.com/vt?lyrs=s&x={x}&y={y}&z={z}", { maxZoom: 20, subdomains: ["mt0", "mt1", "mt2", "mt3"], attribution: "© Google Maps" }).addTo(petaLeaflet);
+            petaLeaflet.createPane("titik").style.zIndex = 590; // di bawah pin toko
+            layerGrupTani = L.layerGroup().addTo(petaLeaflet);
+            layerGrupTitik = L.layerGroup().addTo(petaLeaflet);
+            layerGrupMarker = L.markerClusterGroup({
+                maxClusterRadius: 44, disableClusteringAtZoom: 17, showCoverageOnHover: false, spiderfyOnMaxZoom: false,
+                iconCreateFunction: c => L.divIcon({ className: "pin-kumpul", html: `<span>${c.getChildCount()}</span>`, iconSize: [44, 44] })
+            }).addTo(petaLeaflet);
 
-            // 1. Gulir layar (scroll) ke arah peta agar terlihat
-            document.getElementById('map-container').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            
-            // 2. Ubah filter kategori secara otomatis agar toko bisa muncul
-            kategoriAktif = [kategoriToko]; 
-            window.renderTombolKategoriPeta(); 
-            
-            // 3. Masukkan nama ke kolom pencarian
-            let namaCari = namaToko.replace("Area ", "");
-            document.getElementById('input-cari-peta').value = namaCari;
-            
-            // 4. Terapkan filter peta untuk memunculkan ikon UMKM yang dicari
-            window.terapkanFilterPeta();
-            
-            // 5. Lakukan zoom-in ke titik koordinat (Tanpa memicu openPopup)
-            if (petaLeaflet && lat && lng) {
-                petaLeaflet.setView([lat, lng], 17);
-            }
-        };
+            // Nama titik penting baru muncul saat peta diperbesar, agar tidak menumpuk.
+            const aturLabel = () => el("map").classList.toggle("dekat", petaLeaflet.getZoom() >= 16);
+            petaLeaflet.on("zoomend", aturLabel);
+            petaLeaflet.on("popupopen", e => tandaiHasil(e.popup._source));
+            petaLeaflet.on("popupclose", () => tandaiHasil(null));
+
+            petaLeaflet.on("locationfound", e => {
+                if (markerLokasiSaya) { markerLokasiSaya.remove(); circleLokasiSaya.remove(); }
+                userLatLng = e.latlng;
+                markerLokasiSaya = L.marker(e.latlng, { icon: L.divIcon({ className: "lokasi-saya", html: "<span></span>", iconSize: [24, 24] }), alt: "Lokasi Anda" }).addTo(petaLeaflet).bindPopup("<p class='popup-isi'><strong>Lokasi Anda</strong></p>");
+                circleLokasiSaya = L.circle(e.latlng, { radius: e.accuracy / 2, color: "#1f49d6", fillOpacity: 0.15, weight: 1, interactive: false }).addTo(petaLeaflet);
+                if (isDataTokoLoaded) { kalkulasiUMKMTerdekat(); if (hasil.length) tampilkanHasil(); }
+            });
+            petaLeaflet.on("locationerror", () => {
+                if (userLatLng) return;
+                el("wadah-statistik-terdekat").innerHTML = `
+                    <p class="font-medium">Lokasi Anda tidak dapat dibaca.</p>
+                    <p class="text-gray-600 mt-1">Aktifkan GPS dan izinkan akses lokasi untuk situs ini di pengaturan browser.</p>
+                    <button onclick="cariLokasiSaya()" class="tombol mt-4">Coba Lagi</button>`;
+            });
+            petaLeaflet.locate({ setView: false });
+
+            fetch("data/Batas_Dusun_Talumae.geojson").then(r => r.json()).then(geo => {
+                garisDusun = L.geoJSON(geo, { interactive: false, style: { color: petaJalan ? "#1b1f5e" : "#ffcb2e", weight: 3, dashArray: "6 7", fill: false } }).addTo(petaLeaflet);
+                batasDesa = garisDusun.getBounds();
+                if (!tokoURL) petaLeaflet.fitBounds(batasDesa, { ...RUANG_DESA, animate: false });
+            }).catch(() => {});
+
+            const ambil = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+            Promise.all([fetchCSV(URL_CSV_TOKO), ambil("data/Lokasi_Petani.geojson"), ambil("data/Titik_Penting.geojson")]).then(([resToko, geoTani, geoTitik]) => {
+                daftarLokasi = [...susunToko(resToko.data), ...susunTani(geoTani)];
+                isDataTokoLoaded = true;
+                susunTitikPenting(geoTitik);
+                pasangTombolKategori();
+
+                if (KATEGORI_WARNA[filterURL]) kategoriAktif = [filterURL];
+                el("input-cari-peta").value = tokoURL || (kategoriAktif.length ? "" : filterURL || "");
+                if (userLatLng) kalkulasiUMKMTerdekat();
+                terapkanFilterPeta();
+                gulirKeKategori();
+
+                // Tautan dari katalog: buka toko yang dimaksud. Koordinat membedakan toko bernama sama.
+                const tujuan = tokoURL && hasil.find(l => !l.tani && l.nama.toLowerCase() === tokoURL.toLowerCase() && (!lokasiURL || l.toko["Lokasi Toko"] === lokasiURL));
+                if (tujuan) bukaLokasi(tujuan);
+
+                const overlay = el("data-loading-overlay");
+                overlay.classList.add("opacity-0", "pointer-events-none");
+                setTimeout(() => overlay.remove(), 200);
+            }).catch(() => {
+                el("data-loading-overlay").innerHTML = pesanGagal("Gagal memuat data. Periksa koneksi Anda.");
+            });
+
+            el("input-cari-peta").addEventListener("input", jeda(terapkanFilterPeta));
+            document.addEventListener("click", e => {
+                const kat = e.target.closest("[data-kategori]"), baris = e.target.closest("#daftar-hasil [data-i]");
+                if (kat) pilihKategoriPeta(kat.dataset.kategori);
+                if (baris) { gulirKePeta(); bukaLokasi(hasil[baris.dataset.i]); }
+            });
+            el("btn-semua-hasil").addEventListener("click", e => { el("daftar-hasil").classList.remove("ringkas"); e.target.classList.add("hidden"); });
+        });
     </script>
 </body>
 </html>

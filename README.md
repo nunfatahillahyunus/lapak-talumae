@@ -27,7 +27,7 @@ Proyek ini adalah luaran inovasi program Kuliah Kerja Nyata (KKN) Universitas Ha
 | **Katalog toko** | Kartu toko per kategori, lengkap dengan jam buka, metode pembayaran, dan daftar harga bila datanya sudah diisi. |
 | **Status buka dan tutup** | Dihitung dari hari dan jam operasional toko dalam waktu WITA, apa pun zona waktu pengunjung. |
 | **Harga promo** | Harga coret tampil dan hilang sendiri sesuai tanggal mulai dan berakhirnya promo. |
-| **Peta persebaran** | Lokasi toko, batas dusun, lahan tani, dan titik penting desa, dengan filter kategori dan rekomendasi toko terdekat. |
+| **Peta persebaran** | Pin toko dan lahan tani yang tersambung dengan daftar hasil, filter kategori, jarak, rute Google Maps, titik penting desa, serta pilihan citra satelit atau peta jalan. |
 | **Pusat data** | Jumlah UMKM per kategori serta pencarian menurut nama toko, pemilik, atau kategori. |
 | **Hasil tani** | Informasi panen, produk, dan sistem beli untuk kawasan sawah dan sayur. |
 | **Pesan lewat WhatsApp** | Membuka percakapan langsung dengan penjual yang mencantumkan nomornya. |
@@ -51,7 +51,7 @@ Situs ini tidak memakai server sendiri. Browser pengunjung mengambil data dari G
 |---|---|
 | Tampilan | HTML, [Tailwind CSS](https://tailwindcss.com), dan JavaScript tanpa framework |
 | Data | Google Sheets, dibaca dengan [PapaParse](https://www.papaparse.com) |
-| Peta | [Leaflet](https://leafletjs.com) dengan citra satelit Google Maps |
+| Peta | [Leaflet](https://leafletjs.com) dan [Leaflet.markercluster](https://github.com/Leaflet/Leaflet.markercluster), dengan citra dari Google Maps |
 | 3D | [three.js](https://threejs.org) |
 | Pengisian data | [Google AppSheet](https://about.appsheet.com) |
 | Hosting | GitHub Pages |

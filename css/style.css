@@ -1,11 +1,19 @@
 /* =========================================================
-   1. IMPORT GOOGLE FONTS (Font Poppins)
+   1. FONT POPPINS (dimuat lewat <link> di setiap halaman)
    ========================================================= */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
-
 /* Menerapkan font Poppins ke seluruh elemen website */
 body {
     font-family: 'Poppins', sans-serif;
+}
+
+/* Bayangan menu tidak bocor ke tepi layar saat menu tertutup */
+#sidebarMenu[inert] {
+    box-shadow: none;
+}
+
+/* Popup peta ikut memakai font website */
+body .leaflet-container {
+    font-family: inherit;
 }
 
 /* =========================================================
@@ -33,14 +41,23 @@ body {
 }
 
 /* =========================================================
-   3. EFEK ANIMASI TAMBAHAN (HOVER ZOOM GAMBAR)
+   3. AKSESIBILITAS
    ========================================================= */
-/* Memastikan gambar transisinya sangat halus */
-.gambar-etalase {
-    transition: transform 0.5s ease;
+/* Penanda fokus untuk pengguna keyboard, terlihat di latar terang maupun hijau */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+input[type="checkbox"]:focus-visible + div {
+    outline: 2px solid #ffffff !important;
+    box-shadow: 0 0 0 4px #14532d !important;
 }
 
-/* Saat wadah utamanya disorot, gambar membesar 5% */
-.kartu-toko:hover .gambar-etalase {
-    transform: scale(1.05);
+/* Kurangi gerakan bila pengunjung memintanya di pengaturan HP */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

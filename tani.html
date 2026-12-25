@@ -4,16 +4,28 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bursa Hasil Tani - Lapak Desa Talumae</title>
+    <meta name="description" content="Informasi komoditas, jadwal panen, dan lokasi lahan pertanian Desa Talumae.">
+    <meta name="theme-color" content="#15803d">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="Bursa Hasil Tani - Lapak Desa Talumae">
+    <meta property="og:description" content="Informasi komoditas, jadwal panen, dan lokasi lahan pertanian Desa Talumae.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap">
+    <link rel="stylesheet" href="css/style.css">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/umum.js"></script>
 </head>
-<body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
+<body class="bg-gray-50 text-gray-800 flex flex-col min-h-screen">
 
     <!-- NAVIGASI ATAS -->
     <nav class="bg-white shadow-sm p-4 sticky top-0 z-[40]">
         <div class="container mx-auto max-w-6xl flex items-center justify-between">
             <div class="flex items-center">
-                <button onclick="toggleSidebar()" class="mr-4 bg-transparent text-green-700 hover:text-green-800 focus:outline-none">
+                <button id="btn-menu" onclick="toggleSidebar()" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebarMenu" class="mr-4 bg-transparent text-green-700 hover:text-green-800 focus:outline-none">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
                 </button>
                 <a href="index.html" class="flex items-center text-green-700 font-bold text-lg md:text-xl">
@@ -27,7 +39,7 @@
 
     <!-- SIDEBAR MENU -->
     <div id="sidebarMenu" class="fixed inset-y-0 left-0 transform -translate-x-full w-64 bg-white shadow-2xl z-[105] transition-transform duration-300 ease-in-out flex flex-col">
-        <button onclick="toggleSidebar()" class="absolute top-4 right-4 text-gray-500 hover:text-red-500">
+        <button onclick="toggleSidebar()" aria-label="Tutup menu" class="absolute top-4 right-4 text-gray-500 hover:text-red-500">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
         <div class="p-6 pt-16 flex-grow">
@@ -168,11 +180,5 @@
         <p>&copy; 2026 Lapak Desa Talumae, Kabupaten Sidenreng Rappang.</p>
     </footer>
 
-    <!-- SCRIPT KHUSUS TANI -->
-    <script>
-        function toggleSidebar() {
-            document.getElementById('sidebarMenu').classList.toggle('-translate-x-full');
-        }
-    </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 // Adegan desa di beranda. Dibangun oleh bangun.mjs menjadi js/desa3d.js.
-// Kunci kelancaran: satu mesh (satu draw call), bayangan dihitung sekali,
+// Kunci kelancaran: satu mesh (satu draw call), bayangan dihitung ulang
+// hanya saat desa berputar,
 // menggambar hanya saat bergerak, dan resolusi turun sendiri bila HP kewalahan.
 import { AmbientLight, BufferAttribute, BufferGeometry, DirectionalLight, Group, HemisphereLight, Mesh, MeshLambertMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from "three";
 
@@ -26,18 +27,23 @@ export async function mulai(kanvas, { url = "img/3d/desa.bin.gz", diam = false, 
   r.toneMapping = NeutralToneMapping; r.toneMappingExposure = 1.05;
   r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.shadowMap.autoUpdate = false;
 
-  // Cahaya ikut berputar bersama desa, sehingga bayangannya tidak pernah perlu dihitung ulang.
-  const s = new Scene(), poros = new Group(), sinar = new DirectionalLight("#fff0d6", 2.5);
-  sinar.position.set(-2.6, 10, 6.2); sinar.castShadow = true; sinar.shadow.mapSize.setScalar(1024);
-  Object.assign(sinar.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 20 }); sinar.shadow.normalBias = 0.05; sinar.shadow.radius = 2.5;
+  // Matahari diam, hanya desa yang berputar, sehingga arah bayangan selalu benar.
+  const s = new Scene(), poros = new Group(), langit = new Group(), sinar = new DirectionalLight("#fff0d6", 2.5);
+  sinar.position.set(-6.4, 8.6, 3.4); sinar.castShadow = true; sinar.shadow.mapSize.setScalar(1024);
+  Object.assign(sinar.shadow.camera, { left: -6.5, right: 6.5, top: 6.5, bottom: -6.5, near: 1, far: 22 }); sinar.shadow.normalBias = 0.05; sinar.shadow.radius = 2.5;
   const balik = new DirectionalLight("#cfe6ff", 0.55); balik.position.set(6, 3, 3);
-  poros.add(mesh, sinar, sinar.target, balik); s.add(poros, new HemisphereLight("#f3fbff", "#8fae78", 1.55), new AmbientLight("#ffffff", 0.25));
+  poros.add(mesh); langit.add(sinar, sinar.target, balik); s.add(poros, langit, new HemisphereLight("#f3fbff", "#8fae78", 1.55), new AmbientLight("#ffffff", 0.25));
   const cam = new PerspectiveCamera(24, 1.25, 1, 60); cam.position.set(0, 9.4, 18.6); cam.lookAt(0, 0.62, 0);
 
   const ukur = () => { const w = kanvas.clientWidth; if (!w) return; r.setPixelRatio(dpr); r.setSize(w, w / 1.25, false); };
   let sudut = SUDUT, target = SUDUT, laju = 0, tarik = null, raf = 0, dulu = 0, terlihat = true, lambat = 0, hitung = 0;
-  const lukis = () => { poros.rotation.y = sudut; r.render(s, cam); };
-  ukur(); r.shadowMap.needsUpdate = true; await r.compileAsync(s, cam); lukis();
+  let sudutBayangan = null;
+  const lukis = () => {
+    poros.rotation.y = sudut;
+    if (sudut !== sudutBayangan) { r.shadowMap.needsUpdate = true; sudutBayangan = sudut; }
+    r.render(s, cam);
+  };
+  ukur(); await r.compileAsync(s, cam); lukis();
   if (diam) return { r, info: r.info };
 
   const langkah = t => {

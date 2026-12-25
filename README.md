@@ -121,7 +121,7 @@ Untuk berkontribusi, buat branch baru, uji di ukuran ponsel dan komputer, lalu a
 
 ## Lisensi
 
-Dirilis dengan lisensi MIT.
+Dirilis dengan [lisensi MIT](LICENSE), hak cipta © 2026 KKN Desa Talumae.
 
 ## Kredit
 

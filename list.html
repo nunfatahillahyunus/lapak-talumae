@@ -261,7 +261,7 @@
                 ? dataAsliKeseluruhan.filter(t => punyaKategori(t, "Kelontong") && cocokPencarian(t, teksCari)).length : 0;
             const catatan = document.getElementById('catatan-kelontong');
             catatan.classList.toggle('hidden', jumlahKelontong === 0);
-            catatan.innerHTML = `${jumlahKelontong} toko kelontong juga cocok. <a href="peta.html?filter=Kelontong&amp;toko=${encodeURIComponent(teksCari)}" class="font-bold text-green-700 underline">Lihat di peta</a>`;
+            catatan.innerHTML = `${jumlahKelontong} toko kelontong cocok. <a href="peta.html?filter=Kelontong&amp;toko=${encodeURIComponent(teksCari)}" class="font-bold text-green-700 underline">Lihat di peta</a>`;
 
             // Urutkan (Sorting): Toko yang punya Kode Unik (punya detail) ada di atas
             dataTersaring.sort((a, b) => {
@@ -272,6 +272,7 @@
 
             dataKatalogGlobal = dataTersaring;
             renderKatalog(dataTersaring);
+            if (jumlahKelontong > 0) document.getElementById('pesan-kosong').classList.add('hidden');
         }
 
         // RENDER KARTU SPESIAL KELONTONG (HANYA 1 KARTU, MENGARAH KE PETA)

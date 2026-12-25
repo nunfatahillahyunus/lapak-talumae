@@ -247,7 +247,7 @@
             const jarak = wadah.querySelector('.jarak-live');
             if (userLatLng && jarak) {
                 const meter = userLatLng.distanceTo(L.latLng(jarak.dataset.lat, jarak.dataset.lng));
-                jarak.innerHTML = `📍 Jarak dari lokasi Anda: <strong class="whitespace-nowrap">${formatJarakText(meter)}</strong>`;
+                jarak.innerHTML = `📍 Jarak dari lokasi Anda: <strong>${formatJarakText(meter)}</strong>`;
                 jarak.classList.remove('hidden');
             }
             return wadah;
@@ -471,7 +471,7 @@
                                     <h3 class="font-extrabold text-gray-900 text-base leading-tight text-center">${amanHtml(namaTitik)}</h3>
                                 </div>
                                 <div class="p-3 text-center bg-gray-50 flex flex-col gap-2">
-                                    <div class="jarak-live hidden text-[11px] text-blue-700 bg-blue-50 border border-blue-200 p-1.5 rounded font-medium shadow-inner text-center" data-lat="${lat}" data-lng="${lng}">Menghitung jarak...</div>
+                                    <div class="jarak-live hidden" data-lat="${lat}" data-lng="${lng}">Menghitung jarak...</div>
                                     <a href="https://www.google.com/maps?q=${lat},${lng}" target="_blank" class="inline-block w-full bg-blue-600 hover:bg-blue-700 !text-white font-bold py-2 px-3 rounded-lg transition-colors text-xs shadow-sm flex items-center justify-center gap-1.5">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                                         Buka Google Maps
@@ -556,7 +556,7 @@
                             
                             let tombolHTML = `<div class="flex flex-col gap-2 w-full mt-1">`;
                             
-                            tombolHTML += `<div class="jarak-live hidden text-[11px] text-blue-700 bg-blue-50 border border-blue-200 p-1.5 rounded font-medium shadow-inner text-center" data-lat="${lat}" data-lng="${lng}">Menghitung jarak...</div>`;
+                            tombolHTML += `<div class="jarak-live hidden" data-lat="${lat}" data-lng="${lng}">Menghitung jarak...</div>`;
                             
                             if(arrKat.length > 0) {
                                 arrKat.forEach(kat => {
@@ -616,7 +616,7 @@
                                 <div class="p-3 text-center bg-white flex flex-col gap-2">
                                     <p class="text-[10px] text-gray-500 mb-1">Area Lahan Pertanian Desa</p>
                                     
-                                    <div class="jarak-live hidden text-[11px] text-blue-700 bg-blue-50 border border-blue-200 p-1.5 rounded font-medium shadow-inner text-center" data-lat="${center.lat}" data-lng="${center.lng}">Menghitung jarak...</div>
+                                    <div class="jarak-live hidden" data-lat="${center.lat}" data-lng="${center.lng}">Menghitung jarak...</div>
                                     
                                     <a href="tani.html?filter=${encodeURIComponent(jenisTani)}" class="inline-block w-full bg-green-600 hover:bg-green-700 !text-white font-bold py-2 px-3 rounded transition-colors text-xs shadow-sm flex items-center justify-center gap-1.5 mt-1">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>

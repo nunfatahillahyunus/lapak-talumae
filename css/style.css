@@ -3,7 +3,10 @@
    ========================================================= */
 /* Menerapkan font Poppins ke seluruh elemen website */
 body {
-    font-family: 'Poppins', sans-serif;
+    font-family: var(--font-family-body);
+    background: var(--color-background-body);
+    color: var(--color-text-primary);
+    -webkit-tap-highlight-color: transparent;
 }
 
 /* Kotak jarak di popup peta. Ditulis di sini, bukan dengan kelas Tailwind,
@@ -44,7 +47,7 @@ body .leaflet-container {
 
 /* Warna jalur belakang scrollbar */
 ::-webkit-scrollbar-track {
-    background: #f1f5f9; 
+    background: var(--color-background-muted); 
 }
 
 /* Warna gagang scrollbar (Hijau khas Tailwind) */
@@ -70,12 +73,72 @@ input[type="checkbox"]:focus-visible + div {
     box-shadow: 0 0 0 4px #14532d !important;
 }
 
-/* Kurangi gerakan bila pengunjung memintanya di pengaturan HP */
+/* =========================================================
+   4. KOMPONEN
+   ========================================================= */
+::placeholder { color: var(--color-text-secondary) !important; opacity: 1; }
+::selection { background: var(--color-highlight); color: var(--color-text-primary); }
+h1, h2, h3 { text-wrap: balance; }
+
+/* Tekan terasa langsung */
+button:not([hidden]), a[class*="rounded-"], .petak, .keping {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform, scale;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+}
+button:not([hidden]):active, a[class*="rounded-"]:active, .petak:active { scale: 0.97; }
+
+.tautan-nav { padding: 9px 14px; border-radius: var(--radius-element); font-size: 0.9375rem; font-weight: 500; color: var(--color-text-secondary); }
+.tautan-nav[aria-current], .tautan-menu[aria-current] { background: var(--color-background-muted); color: var(--color-accent-strong); font-weight: 600; }
+.tautan-menu { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px; margin: 0 -12px 4px; border-radius: var(--radius-element); font-weight: 500; }
+
+#sidebarMenu { transition: transform 200ms var(--ease-out); }
+#sidebarMenu:not([inert]) { transition: transform 320ms var(--ease-drawer); }
+
+/* Pop-up: masuk 250ms, keluar lebih cepat */
+[role="dialog"] { transition: opacity var(--duration-medium) var(--ease-out); overscroll-behavior: contain; }
+[role="dialog"] > div { transition: transform var(--duration-medium) var(--ease-out); }
+[role="dialog"].opacity-0, [role="dialog"].opacity-0 > div { transition-duration: 180ms; }
+
+#splash-screen { transition: opacity 300ms var(--ease-out); }
+#splash-screen.pergi { opacity: 0; pointer-events: none; }
+
+/* Adegan 3D di beranda */
+.adegan { position: relative; aspect-ratio: 1.25; width: 100%; max-width: 640px; margin: 0 auto -36px; }
+.adegan img, .adegan canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.adegan canvas { opacity: 0; pointer-events: none; touch-action: pan-y; cursor: grab; transition: opacity 350ms ease; }
+.adegan canvas:active { cursor: grabbing; }
+.adegan.hidup canvas { opacity: 1; pointer-events: auto; }
+.adegan.hidup img { visibility: hidden; transition: visibility 0s 350ms; }
+.petunjuk-geser { position: absolute; right: 8px; top: 8px; display: flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: #dcfce7; opacity: 0; pointer-events: none; transition: opacity 350ms ease; }
+.adegan.hidup .petunjuk-geser { opacity: 1; }
+
+/* Petak kategori */
+.petak { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; padding: 14px 10px 16px; background: var(--color-background-card); border-radius: var(--radius-container); box-shadow: var(--shadow-low); text-align: center; font-weight: 600; font-size: 0.9375rem; line-height: 1.3; }
+.petak img { width: min(112px, 78%); height: auto; aspect-ratio: 1; transition: transform 220ms var(--ease-out); }
+.petak span { min-height: 2.6em; display: grid; place-items: center; }
+.petak-tani { background: var(--color-highlight); }
+
+/* Keping kategori di Pusat Data */
+.keping { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px 4px 6px; background: var(--color-background-card); border-radius: 999px; box-shadow: var(--shadow-low); font-size: 0.875rem; font-weight: 500; }
+.keping b { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--color-accent); }
+.keping[aria-pressed="true"] { background: var(--color-accent); color: #fff; }
+.keping[aria-pressed="true"] b { color: #fff; }
+
+/* Kartu toko. content-visibility: kartu di luar layar tidak digambar, jadi gulir tetap lancar */
+.kartu-toko { display: flex; flex-direction: column; padding: 16px; background: var(--color-background-card); border-radius: var(--radius-container); box-shadow: var(--shadow-low); content-visibility: auto; contain-intrinsic-size: auto 190px; }
+.kartu-toko.masuk { animation: masuk 320ms var(--ease-out) backwards; animation-delay: calc(var(--urut) * 35ms); }
+@keyframes masuk { from { opacity: 0; transform: translateY(10px); } }
+
+@media (hover: hover) and (pointer: fine) {
+    .tautan-nav:hover, .tautan-menu:hover { background: var(--color-background-muted); }
+    .petak:hover, .keping:hover { box-shadow: var(--shadow-med); }
+    .petak:hover img { transform: translateY(-5px) rotate(-2deg) scale(1.05); }
+}
+
+/* Pengunjung meminta gerakan dikurangi: pudar tetap ada, perpindahan dihilangkan */
 @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-        scroll-behavior: auto !important;
-    }
+    *, *::before, *::after { transition-property: opacity, color, background-color, visibility !important; scroll-behavior: auto !important; }
+    *:not(.animate-spin) { animation: none !important; }
+    button:active, a:active, .petak:hover img { scale: 1 !important; transform: none; }
 }

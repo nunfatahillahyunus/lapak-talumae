@@ -4,6 +4,17 @@
    Perbaikan di file ini langsung berlaku di semua halaman.
    ========================================================= */
 
+// Menyambungkan kelas Tailwind ke token di css/tema.css.
+if (window.tailwind) tailwind.config = {
+    future: { hoverOnlyWhenSupported: true }, // hover tidak "lengket" setelah diketuk di HP
+    theme: { extend: {
+        colors: { gray: { 50: "#f5faf5", 100: "#eaf3ea", 200: "#d9e7da", 300: "#b9cebc", 400: "#83998a", 500: "#5b7362", 600: "#4a6151", 700: "#354b3c", 800: "#20352a", 900: "#16301e" } },
+        borderRadius: { lg: "var(--radius-element)", xl: "var(--radius-element)", "2xl": "var(--radius-container)", "3xl": "var(--radius-page)" },
+        boxShadow: { sm: "var(--shadow-low)", DEFAULT: "var(--shadow-low)", md: "var(--shadow-med)", lg: "var(--shadow-med)", xl: "var(--shadow-high)", "2xl": "var(--shadow-high)" },
+        transitionTimingFunction: { DEFAULT: "var(--ease-out)" }
+    } }
+};
+
 const URL_SHEET = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSr_Sh6mxIZFs_BdXP7zXCuEiU_FiuVcjrchMm5X8cPq8HXn2DZ2X2OQA_ObHxdVLer3dWwGdi5WVmq/pub?single=true&output=csv&gid=";
 const URL_CSV_TOKO = URL_SHEET + "1489445987";
 const URL_CSV_PRODUK_UMKM = URL_SHEET + "263400492";
@@ -23,6 +34,12 @@ function formatRupiah(angka) {
     return digit ? digit.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "0";
 }
 
+// Menunggu pengunjung berhenti mengetik sejenak, supaya HP tidak menggambar ulang tiap huruf.
+function jeda(fungsi, ms = 120) {
+    let tunggu;
+    return (...isi) => { clearTimeout(tunggu); tunggu = setTimeout(() => fungsi(...isi), ms); };
+}
+
 // ---------- KATEGORI & PENCARIAN ----------
 
 function daftarKategori(toko) {
@@ -38,6 +55,18 @@ function punyaKategori(toko, kategori) {
 function cocokPencarian(toko, teks) {
     return [toko["Nama Toko"], toko["Nama Pemilik"], toko["Kategori Produk"]]
         .some(isi => (isi || "").toLowerCase().includes(teks));
+}
+
+const GAMBAR_KATEGORI = {
+    "makanan": "makanan", "minuman": "minuman", "bengkel": "bengkel", "kelontong": "kelontong", "konter pulsa": "pulsa",
+    "laundry": "laundry", "atk": "atk", "makanan hewan": "hewan", "kosmetik": "kosmetik", "alat & bahan pertanian": "pertanian",
+    "pakaian": "pakaian", "pangkas rambut": "pangkas", "fresh food": "segar", "frozen food": "beku", "alat & pakan ternak": "ternak",
+    "sablon": "sablon", "service hp": "servis", "toko hadiah": "hadiah", "cuci kendaraan": "cuci"
+};
+
+// Kategori yang belum punya gambar memakai gambar warung.
+function gambarKategori(kategori) {
+    return `img/3d/${GAMBAR_KATEGORI[(kategori || "").trim().toLowerCase()] || "kelontong"}.webp`;
 }
 
 function lencanaKategori(toko) {
@@ -204,7 +233,7 @@ function tutupModal(id) {
     document.body.style.overflow = "";
     modal.classList.add("opacity-0");
     modal.children[0].classList.replace("scale-100", "scale-95");
-    setTimeout(() => { if (modal.classList.contains("opacity-0")) modal.classList.add("hidden"); }, 300);
+    setTimeout(() => { if (modal.classList.contains("opacity-0")) modal.classList.add("hidden"); }, 180);
     if (fokusSebelumnya) fokusSebelumnya.focus({ preventScroll: true });
 }
 
@@ -213,7 +242,7 @@ document.addEventListener("DOMContentLoaded", () => {
     sidebar.inert = true;
     const latar = document.createElement("div");
     latar.id = "latar-sidebar";
-    latar.className = "hidden fixed inset-0 bg-black/50 z-[104]";
+    latar.className = "hidden fixed inset-0 bg-[var(--color-overlay)] z-[104]";
     latar.addEventListener("click", toggleSidebar);
     sidebar.before(latar);
 

@@ -1,0 +1,37 @@
+/* =========================================================
+   TEMA LAPAK TALUMAE
+   Nama token, radius, bayangan, dan durasi mengikuti Astryx
+   (design system Meta, lisensi MIT, https://astryx.atmeta.com).
+   Warnanya hijau desa. Ubah di sini, seluruh situs ikut berubah.
+   ========================================================= */
+:root {
+    color-scheme: light;
+
+    --color-accent: #15803d;
+    --color-accent-strong: #14532d;
+    --color-on-accent: #ffffff;
+    --color-background-body: #f1f8f1;
+    --color-background-card: #ffffff;
+    --color-background-muted: #e3f1e3;
+    --color-border: #d3e5d4;
+    --color-text-primary: #16301e;
+    --color-text-secondary: #47604e;
+    --color-highlight: #ffd24a;
+    --color-overlay: rgb(12 38 21 / 0.62);
+
+    --font-family-body: "Poppins", system-ui, sans-serif;
+
+    --radius-inner: 6px;
+    --radius-element: 12px;
+    --radius-container: 18px;
+    --radius-page: 32px;
+
+    --shadow-low: 0 1px 2px rgb(20 83 45 / 0.06), 0 2px 6px rgb(20 83 45 / 0.07);
+    --shadow-med: 0 2px 4px rgb(20 83 45 / 0.06), 0 6px 16px rgb(20 83 45 / 0.12);
+    --shadow-high: 0 4px 6px rgb(20 83 45 / 0.08), 0 16px 32px rgb(20 83 45 / 0.18);
+
+    --duration-fast: 160ms;
+    --duration-medium: 250ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}

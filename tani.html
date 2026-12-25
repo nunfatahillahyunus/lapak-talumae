@@ -4,175 +4,106 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bursa Hasil Tani - Lapak Desa Talumae</title>
+    <meta name="description" content="Informasi komoditas, jadwal panen, dan lokasi lahan pertanian Desa Talumae.">
+    <meta name="theme-color" content="#ffcb2e">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:title" content="Bursa Hasil Tani - Lapak Desa Talumae">
+    <meta property="og:description" content="Informasi komoditas, jadwal panen, dan lokasi lahan pertanian Desa Talumae.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Rubik:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="css/tema.css">
+    <link rel="stylesheet" href="css/style.css">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/umum.js"></script>
 </head>
-<body class="bg-gray-50 font-sans text-gray-800 flex flex-col min-h-screen">
+<body class="flex flex-col min-h-screen">
 
     <!-- NAVIGASI ATAS -->
-    <nav class="bg-white shadow-sm p-4 sticky top-0 z-[40]">
-        <div class="container mx-auto max-w-6xl flex items-center justify-between">
-            <div class="flex items-center">
-                <button onclick="toggleSidebar()" class="mr-4 bg-transparent text-green-700 hover:text-green-800 focus:outline-none">
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                </button>
-                <a href="index.html" class="flex items-center text-green-700 font-bold text-lg md:text-xl">
-                    <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                    Kembali ke Beranda
-                </a>
+    <nav class="bilah" aria-label="Navigasi utama">
+        <div>
+            <button id="btn-menu" onclick="toggleSidebar()" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebarMenu" class="md:hidden -ml-2 w-12 h-12 grid place-items-center rounded-xl">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+            <a href="index.html" class="merek"><img src="favicon.svg" alt="" width="34" height="34">Lapak Talumae</a>
+            <div class="hidden md:flex items-center gap-1 ml-auto">
+                <a href="index.html" class="tautan-nav">Beranda</a>
+                <a href="tani.html" aria-current="page" class="tautan-nav">Hasil Tani</a>
+                <a href="peta.html" class="tautan-nav">Peta</a>
+                <a href="list.html" class="tautan-nav">Pusat Data</a>
             </div>
-            <span class="font-semibold text-gray-500 hidden sm:block text-sm">Bursa Hasil Tani</span>
         </div>
     </nav>
 
     <!-- SIDEBAR MENU -->
-    <div id="sidebarMenu" class="fixed inset-y-0 left-0 transform -translate-x-full w-64 bg-white shadow-2xl z-[105] transition-transform duration-300 ease-in-out flex flex-col">
-        <button onclick="toggleSidebar()" class="absolute top-4 right-4 text-gray-500 hover:text-red-500">
+    <div id="sidebarMenu" class="fixed inset-y-0 left-0 transform -translate-x-full w-72 bg-white shadow-2xl z-[105] flex flex-col">
+        <button onclick="toggleSidebar()" aria-label="Tutup menu" class="absolute top-3 right-3 w-11 h-11 grid place-items-center rounded-xl text-gray-600 hover:bg-biru-50">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
         <div class="p-6 pt-16 flex-grow">
-            <h2 class="text-xl font-bold text-green-700 mb-6 border-b pb-2">Menu Utama</h2>
-            <a href="index.html" class="block py-3 text-gray-800 hover:text-green-600 font-semibold transition-colors">🏠 Beranda</a>
-            <a href="tani.html" class="block py-3 text-gray-800 hover:text-green-600 font-semibold transition-colors bg-green-50 rounded-lg px-3 -ml-3 mt-2">🌾 Hasil Tani</a>
-            <a href="peta.html" class="block py-3 text-gray-800 hover:text-green-600 font-semibold transition-colors">🗺️ Peta Lokasi UMKM</a>
-            <a href="list.html" class="block py-3 text-gray-800 hover:text-green-600 font-semibold transition-colors">📊 Pusat Data & Pencarian</a>
+            <h2 class="text-2xl mb-4">Menu Utama</h2>
+            <a href="index.html" class="tautan-menu"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#rumah"></use></svg>Beranda</a>
+            <a href="tani.html" aria-current="page" class="tautan-menu"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#padi"></use></svg>Hasil Tani</a>
+            <a href="peta.html" class="tautan-menu"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg>Peta Lokasi UMKM</a>
+            <a href="list.html" class="tautan-menu"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#data"></use></svg>Pusat Data & Pencarian</a>
         </div>
     </div>
 
     <!-- HEADER HALAMAN -->
-    <header class="bg-green-700 text-white text-center py-12 px-4 shadow-md">
-        <div class="container mx-auto max-w-4xl">
-            <h1 class="text-3xl md:text-4xl font-bold mb-2">Bursa Hasil Tani</h1>
-            <p class="text-green-100">Pusat informasi komoditas dan lokasi kawasan pertanian Desa Talumae.</p>
+    <header class="kepala">
+        <div id="kepala" data-grup="tani">
+            <div>
+                <h1>Bursa Hasil Tani</h1>
+                <p>Pusat informasi komoditas dan lokasi kawasan pertanian Desa Talumae.</p>
+            </div>
+            <img src="img/3d/tani.webp" width="256" height="256" alt="">
         </div>
     </header>
 
-    <main class="flex-grow container mx-auto px-4 py-10 max-w-5xl">
+    <main class="isi">
 
-        <!-- BANNER SP2KP (DIPINDAHKAN KE ATAS) -->
-        <a href="https://sp2kp.kemendag.go.id/" target="_blank" class="block mb-10 bg-gradient-to-r from-sky-400 to-blue-800 rounded-[2rem] p-6 md:p-8 shadow-sm hover:shadow-xl transition-all duration-300 relative overflow-hidden group">
-            <div class="absolute right-0 bottom-0 opacity-20 transform translate-x-4 translate-y-4">
-                <svg class="w-48 h-48 text-white" fill="currentColor" viewBox="0 0 24 24"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-            </div>
-            <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
-                <div class="text-white w-full lg:w-2/3">
-                    <div class="flex items-center gap-2 mb-2">
-                        <span class="bg-blue-900 text-blue-100 text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Kementerian Perdagangan RI</span>
-                    </div>
-                    <h2 class="text-2xl md:text-3xl font-extrabold mb-2 leading-tight">Cek Harga Pangan Resmi (SP2KP)</h2>
-                    <p class="text-blue-100 mb-4 text-sm md:text-base">Sistem Pemantauan Pasar dan Kebutuhan Pokok. Pantau stabilitas harga bahan pokok secara aktual dan resmi dari pemerintah.</p>
-                    <div class="bg-white/20 inline-block px-4 py-2.5 rounded-xl border border-white/30 backdrop-blur-sm">
-                        <span class="text-sm font-bold flex items-center gap-2">
-                            <span class="text-xl">💡</span> 
-                            <span>Di website SP2KP, silakan filter Provinsi <strong class="text-yellow-300">Sulawesi Selatan</strong> lalu Kabupaten <strong class="text-yellow-300">Sidenreng Rappang</strong>.</span>
-                        </span>
-                    </div>
-                </div>
-                <div class="shrink-0 w-full lg:w-auto mt-2 lg:mt-0">
-                    <div class="bg-white text-blue-700 font-extrabold py-3.5 px-6 rounded-xl shadow-lg group-hover:scale-105 transition-transform flex items-center justify-center gap-2 w-full">
-                        Buka Website SP2KP 
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                    </div>
-                </div>
-            </div>
-        </a>
-        
-        <!-- WADAH KARTU KAWASAN TANI -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            
-            <!-- KARTU TANI SAWAH -->
-            <div class="group relative overflow-hidden bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-[2rem] border-2 border-yellow-200 p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col">
-                <div class="absolute -right-10 -top-10 text-9xl opacity-10 group-hover:scale-110 transition-transform duration-500 pointer-events-none">🌾</div>
-                
-                <div class="relative z-10 flex-grow">
-                    <div class="text-5xl mb-4 group-hover:-translate-y-1 transition-transform duration-300 drop-shadow-md">🌾</div>
-                    <h2 class="text-3xl font-extrabold text-yellow-900 mb-4 leading-tight">Kawasan<br>Tani Sawah</h2>
-                    
-                    <!-- Kotak / Badge Informasi (Jadwal & Produk) -->
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        <div class="bg-yellow-200 border border-yellow-300 text-yellow-900 px-3 py-2 rounded-lg text-sm font-bold flex items-center gap-2 shadow-sm">
-                            <span class="text-lg leading-none">📅</span> 
-                            <span>Panen: <span class="font-extrabold">Bulan 2 & 8</span></span>
-                        </div>
-                        <div class="bg-yellow-200 border border-yellow-300 text-yellow-900 px-3 py-2 rounded-lg text-sm font-bold flex items-center gap-2 shadow-sm">
-                            <span class="text-lg leading-none">🌾</span> 
-                            <span>Produk: <span class="font-extrabold">Padi</span></span>
-                        </div>
-                    </div>
-                    
-                    <!-- Deskripsi Pelengkap -->
-                    <div class="bg-white/60 rounded-xl p-4 border border-yellow-200 mb-6 shadow-sm text-sm text-yellow-900 leading-relaxed">
-                        <ul class="space-y-3">
-                            <li class="flex items-start gap-2">
-                                <span class="text-base mt-0.5">🌱</span>
-                                <span><strong>Potensi Lahan:</strong> Penghasil utama padi desa.</span>
-                            </li>
-                            <li class="flex items-start gap-2">
-                                <span class="text-base mt-0.5">🤝</span>
-                                <span><strong>Sistem Beli:</strong> Gabah hasil panen biasanya dibeli langsung oleh pembeli atau tengkulak di lokasi persawahan.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="relative z-10 mt-auto pt-2">
-                    <a href="peta.html?filter=Tani%20Sawah" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3.5 px-4 rounded-xl transition-colors text-sm shadow-md flex items-center justify-center gap-2">
-                        🗺️ Lihat Area Sawah di Peta
-                    </a>
-                </div>
-            </div>
-
-            <!-- KARTU TANI SAYUR -->
-            <div class="group relative overflow-hidden bg-gradient-to-br from-green-50 to-green-100 rounded-[2rem] border-2 border-green-200 p-6 sm:p-8 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col">
-                <div class="absolute -right-10 -top-10 text-9xl opacity-10 group-hover:scale-110 transition-transform duration-500 pointer-events-none">🥬</div>
-                
-                <div class="relative z-10 flex-grow">
-                    <div class="text-5xl mb-4 group-hover:-translate-y-1 transition-transform duration-300 drop-shadow-md">🥬</div>
-                    <h2 class="text-3xl font-extrabold text-green-900 mb-4 leading-tight">Kawasan<br>Tani Sayur</h2>
-                    
-                    <!-- Kotak / Badge Informasi (Jadwal & Produk) -->
-                    <div class="flex flex-wrap gap-2 mb-4">
-                        <div class="bg-green-200 border border-green-300 text-green-900 px-3 py-2 rounded-lg text-sm font-bold flex items-center gap-2 shadow-sm">
-                            <span class="text-lg leading-none">📅</span> 
-                            <span>Panen: <span class="font-extrabold">Tiap Hari</span></span>
-                        </div>
-                        <div class="bg-green-200 border border-green-300 text-green-900 px-3 py-2 rounded-lg text-sm font-bold flex items-center gap-2 shadow-sm">
-                            <span class="text-lg leading-none">🥬</span> 
-                            <span>Produk: <span class="font-extrabold">Tomat, Sawi, Kangkung, Terong, Bayam</span></span>
-                        </div>
-                    </div>
-                    
-                    <!-- Deskripsi Pelengkap -->
-                    <div class="bg-white/60 rounded-xl p-4 border border-green-200 mb-6 shadow-sm text-sm text-green-900 leading-relaxed">
-                        <ul class="space-y-3">
-                            <li class="flex items-start gap-2">
-                                <span class="text-base mt-0.5">🤝</span>
-                                <span><strong>Sistem Beli:</strong> Pembeli datang langsung ke area lokasi lahan untuk membeli sayuran segar dari petani. Sayur dipanen langsung jika ada pembeli.</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="relative z-10 mt-auto pt-2">
-                    <a href="peta.html?filter=Tani%20Sayur" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3.5 px-4 rounded-xl transition-colors text-sm shadow-md flex items-center justify-center gap-2">
-                        🗺️ Lihat Area Perkebunan di Peta
-                    </a>
-                </div>
-            </div>
-
+        <!-- KAWASAN TANI -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <section class="bg-white rounded-3xl p-6 md:p-8 flex flex-col">
+                <img src="img/3d/sawah.webp" width="480" height="480" alt="Ilustrasi 3D petak sawah bertingkat dengan padi menguning" class="w-full h-64 md:h-80 object-contain rounded-2xl bg-[#a6dbff] py-3 mb-6">
+                <h2 class="text-3xl md:text-4xl mb-5">Kawasan Tani Sawah</h2>
+                <dl class="space-y-3 mb-7 text-sm md:text-base leading-relaxed">
+                        <div class="flex gap-3"><svg class="w-5 h-5 mt-0.5 text-biru-700 shrink-0" aria-hidden="true"><use href="img/ikon.svg#kalender"></use></svg><div><dt class="font-semibold text-gray-900">Panen</dt><dd class="text-gray-700">Bulan 2 & 8</dd></div></div>
+                        <div class="flex gap-3"><svg class="w-5 h-5 mt-0.5 text-biru-700 shrink-0" aria-hidden="true"><use href="img/ikon.svg#padi"></use></svg><div><dt class="font-semibold text-gray-900">Produk</dt><dd class="text-gray-700">Padi. Penghasil utama padi desa.</dd></div></div>
+                        <div class="flex gap-3"><svg class="w-5 h-5 mt-0.5 text-biru-700 shrink-0" aria-hidden="true"><use href="img/ikon.svg#transaksi"></use></svg><div><dt class="font-semibold text-gray-900">Sistem Beli</dt><dd class="text-gray-700">Gabah hasil panen biasanya dibeli langsung oleh pembeli atau tengkulak di lokasi persawahan.</dd></div></div>
+                </dl>
+                <a href="peta.html?filter=Tani%20Sawah" class="tombol tombol-tinta mt-auto"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg>Lihat Area Sawah di Peta</a>
+            </section>
+            <section data-grup="tani" class="bg-white rounded-3xl p-6 md:p-8 flex flex-col">
+                <img src="img/3d/sayur.webp" width="480" height="480" alt="Ilustrasi 3D peti kayu berisi tomat, sawi, terong, dan wortel" class="w-full h-64 md:h-80 object-contain rounded-2xl bg-[#a6dbff] py-3 mb-6">
+                <h2 class="text-3xl md:text-4xl mb-5">Kawasan Tani Sayur</h2>
+                <dl class="space-y-3 mb-7 text-sm md:text-base leading-relaxed">
+                        <div class="flex gap-3"><svg class="w-5 h-5 mt-0.5 text-biru-700 shrink-0" aria-hidden="true"><use href="img/ikon.svg#kalender"></use></svg><div><dt class="font-semibold text-gray-900">Panen</dt><dd class="text-gray-700">Tiap Hari</dd></div></div>
+                        <div class="flex gap-3"><svg class="w-5 h-5 mt-0.5 text-biru-700 shrink-0" aria-hidden="true"><use href="img/ikon.svg#padi"></use></svg><div><dt class="font-semibold text-gray-900">Produk</dt><dd class="text-gray-700">Tomat, Sawi, Kangkung, Terong, Bayam</dd></div></div>
+                        <div class="flex gap-3"><svg class="w-5 h-5 mt-0.5 text-biru-700 shrink-0" aria-hidden="true"><use href="img/ikon.svg#transaksi"></use></svg><div><dt class="font-semibold text-gray-900">Sistem Beli</dt><dd class="text-gray-700">Pembeli datang langsung ke area lokasi lahan untuk membeli sayuran segar dari petani. Sayur dipanen langsung jika ada pembeli.</dd></div></div>
+                </dl>
+                <a href="peta.html?filter=Tani%20Sayur" class="tombol tombol-tinta mt-auto"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#peta"></use></svg>Lihat Area Perkebunan di Peta</a>
+            </section>
         </div>
+
+        <!-- HARGA PANGAN SP2KP -->
+        <section class="mt-5 bg-[#1f49d6] text-white rounded-3xl p-6 md:p-8 flex flex-col lg:flex-row lg:items-center gap-6">
+            <div class="flex-1">
+                <h2 class="text-3xl mb-3">Cek Harga Pangan Resmi (SP2KP)</h2>
+                <p class="text-white max-w-[65ch]">Sistem Pemantauan Pasar dan Kebutuhan Pokok dari Kementerian Perdagangan RI. Pantau stabilitas harga bahan pokok secara aktual dan resmi dari pemerintah. Di website SP2KP, silakan filter Provinsi <strong class="text-white">Sulawesi Selatan</strong> lalu Kabupaten <strong class="text-white">Sidenreng Rappang</strong>.</p>
+            </div>
+            <a href="https://sp2kp.kemendag.go.id/" target="_blank" rel="noopener" class="tombol tombol-putih shrink-0">Buka Website SP2KP<svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#panah"></use></svg></a>
+        </section>
 
     </main>
 
-    <footer class="bg-gray-900 text-gray-400 text-center py-6 mt-12">
+    <footer class="kaki">
         <p>&copy; 2026 Lapak Desa Talumae, Kabupaten Sidenreng Rappang.</p>
+        <p>Inovasi KKN Desa Talumae</p>
     </footer>
 
-    <!-- SCRIPT KHUSUS TANI -->
-    <script>
-        function toggleSidebar() {
-            document.getElementById('sidebarMenu').classList.toggle('-translate-x-full');
-        }
-    </script>
 </body>
 </html>

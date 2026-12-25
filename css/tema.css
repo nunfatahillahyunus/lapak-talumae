@@ -1,0 +1,43 @@
+/* =========================================================
+   TEMA LAPAK TALUMAE: papan permainan desa
+   Penamaan token mengikuti Astryx (design system Meta, lisensi
+   MIT, https://astryx.atmeta.com). Nilainya milik situs ini.
+   Ubah warna di sini, seluruh situs ikut berubah.
+   ========================================================= */
+:root {
+    color-scheme: light;
+
+    --color-background-body: #ffcb2e;      /* meja */
+    --color-background-card: #ffffff;      /* petak dan kartu */
+    --color-background-muted: #eaf5ff;
+    --color-background-board: #a6dbff;     /* tengah papan */
+    --color-text-primary: #1b1f5e;         /* tinta */
+    --color-text-secondary: #474b82;
+    --color-accent: #1f49d6;
+    --color-on-accent: #ffffff;
+    --color-border: #1b1f5e;
+    --color-overlay: rgb(20 23 74 / 0.72);
+
+    /* Empat kelompok usaha */
+    --grup-makan: #cf2f1b;
+    --grup-belanja: #b81f73;
+    --grup-jasa: #1f49d6;
+    --grup-tani: #0b7a3c;
+
+    --font-family-heading: "Bagel Fat One", system-ui, sans-serif;
+    --font-family-body: "Rubik", system-ui, sans-serif;
+
+    --radius-inner: 6px;
+    --radius-element: 10px;
+    --radius-container: 14px;
+    --radius-page: 24px;
+
+    --shadow-low: 0 1px 2px rgb(27 31 94 / 0.14), 0 3px 8px rgb(27 31 94 / 0.1);
+    --shadow-med: 0 3px 6px rgb(27 31 94 / 0.14), 0 10px 22px rgb(27 31 94 / 0.16);
+    --shadow-high: 0 6px 12px rgb(27 31 94 / 0.16), 0 24px 48px rgb(27 31 94 / 0.28);
+
+    --duration-fast: 160ms;
+    --duration-medium: 250ms;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}

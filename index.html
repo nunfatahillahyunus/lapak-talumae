@@ -15,10 +15,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Rubik:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/tema.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
     <!-- Tailwind -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="js/umum.js"></script>
+    <script src="js/umum.js?v=2"></script>
 </head>
 <body class="flex flex-col min-h-screen overflow-hidden" id="body-main">
 
@@ -34,7 +34,9 @@
 
     <!-- Script Pencegah Splash Muncul Berkali-kali -->
     <script>
-        if (sessionStorage.getItem('sudah_disapa')) {
+        let sudahDisapa = false;
+        try { sudahDisapa = sessionStorage.getItem('sudah_disapa'); } catch (e) { /* penyimpanan diblokir */ }
+        if (sudahDisapa) {
             document.getElementById('splash-screen').style.display = 'none';
             document.getElementById('body-main').classList.remove('overflow-hidden');
         }
@@ -77,7 +79,7 @@
                 <h1>Lapak Desa Talumae</h1>
                 <p>Platform digital pemberdayaan ekonomi warga. Temukan berbagai etalase produk olahan otentik dan hasil bumi langsung dari masyarakat desa.</p>
                 <form action="list.html" class="cari" role="search">
-                    <input type="search" name="cari" aria-label="Cari toko, pemilik, atau kategori" placeholder="Cari toko atau kategori">
+                    <input type="search" name="cari" aria-label="Cari toko atau kategori" placeholder="Cari toko atau kategori" autocomplete="off">
                     <button class="tombol" aria-label="Cari"><svg class="w-5 h-5 shrink-0" aria-hidden="true"><use href="img/ikon.svg#cari"></use></svg></button>
                 </form>
                 <div class="adegan" id="adegan">
@@ -123,18 +125,25 @@
 
     <!-- SCRIPT KHUSUS INDEX -->
     <script>
+        // Selama layar sambutan tampil, isi di belakangnya tidak bisa dijangkau.
+        const isiHalaman = document.querySelectorAll('body > nav, body > main, body > footer');
+        if (document.getElementById('splash-screen').style.display !== 'none') isiHalaman.forEach(e => { e.inert = true; });
+
         // Menghilangkan layar sambutan
         function tutupSplash() {
             const splash = document.getElementById('splash-screen');
             splash.classList.add('pergi');
             try { sessionStorage.setItem('sudah_disapa', 'true'); } catch (e) { /* abaikan */ }
             document.getElementById('body-main').classList.remove('overflow-hidden');
-            setTimeout(() => { splash.style.display = 'none'; nyalakan3D(); }, 520);
+            setTimeout(() => { splash.style.display = 'none'; isiHalaman.forEach(e => { e.inert = false; }); nyalakan3D(); }, 520);
         }
 
         // Gambar desa tampil lebih dulu. Versi 3D yang bisa diputar menyusul saat halaman sudah
         // tenang, dan dilewati bila pengunjung menghemat data, sinyal lambat, atau mengurangi gerakan.
+        let sudah3D = false;
         function nyalakan3D() {
+            if (sudah3D) return;
+            sudah3D = true;
             const wadah = document.getElementById('adegan');
             const jaringan = navigator.connection || {};
             if (jaringan.saveData || /(^|-)[23]g$/.test(jaringan.effectiveType || '')) return;

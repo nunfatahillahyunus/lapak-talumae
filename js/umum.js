@@ -90,6 +90,16 @@ function lencanaKategori(toko) {
     return isi ? `<div class="flex flex-wrap gap-1.5">${isi}</div>` : "";
 }
 
+// Tombol Detail tampil bila toko punya daftar produk atau nomor WhatsApp.
+function punyaDetail(toko) {
+    return Boolean((toko["Kode Unik Toko"] || "").trim() || nomorWa(toko));
+}
+
+// Menerima "62812...", "+62 812-...", atau "0812...". Hasilnya selalu diawali 62, atau teks kosong.
+function nomorWa(toko) {
+    return String(toko["Nomor Whatsapp (62)"] || "").replace(/\D/g, "").replace(/^(0|(?=8))/, "62");
+}
+
 // Banyak toko bernama sama ("Toko Kelontong"), jadi koordinat ikut dikirim sebagai pembeda.
 function linkPetaToko(toko) {
     return "peta.html?" + new URLSearchParams({
@@ -225,6 +235,8 @@ function toggleSidebar() {
     const sidebar = document.getElementById("sidebarMenu");
     const terbuka = !sidebar.classList.toggle("-translate-x-full");
     sidebar.inert = !terbuka;
+    document.body.style.overflow = terbuka ? "hidden" : "";
+    document.querySelectorAll("body > nav, body > header, body > main, body > footer").forEach(e => { e.inert = terbuka; });
     document.getElementById("latar-sidebar").classList.toggle("hidden", !terbuka);
     const tombolMenu = document.getElementById("btn-menu");
     tombolMenu.setAttribute("aria-expanded", terbuka);
@@ -236,6 +248,7 @@ function bukaModal(id) {
     fokusSebelumnya = document.activeElement;
     document.body.style.overflow = "hidden";
     modal.classList.remove("hidden");
+    modal.querySelectorAll(".overflow-y-auto").forEach(e => { e.scrollTop = 0; });
     setTimeout(() => {
         modal.classList.remove("opacity-0");
         modal.children[0].classList.replace("scale-95", "scale-100");
@@ -249,7 +262,9 @@ function tutupModal(id) {
     modal.classList.add("opacity-0");
     modal.children[0].classList.replace("scale-100", "scale-95");
     setTimeout(() => { if (modal.classList.contains("opacity-0")) modal.classList.add("hidden"); }, 180);
-    if (fokusSebelumnya) fokusSebelumnya.focus({ preventScroll: true });
+    // Tombol pembukanya bisa sudah hilang (misalnya petunjuk di peta): pakai tombol pertama di halaman.
+    const tujuan = fokusSebelumnya && fokusSebelumnya.getClientRects().length ? fokusSebelumnya : document.querySelector("main button");
+    if (tujuan) tujuan.focus({ preventScroll: true });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -260,6 +275,11 @@ document.addEventListener("DOMContentLoaded", () => {
     latar.className = "hidden fixed inset-0 bg-[var(--color-overlay)] z-[104]";
     latar.addEventListener("click", toggleSidebar);
     sidebar.before(latar);
+
+    // Menu tertutup sendiri saat layar melebar atau pengunjung kembali lewat tombol Back.
+    const tutupMenu = () => { if (!sidebar.inert) toggleSidebar(); };
+    matchMedia("(min-width: 768px)").addEventListener("change", tutupMenu);
+    addEventListener("pageshow", e => { if (e.persisted) tutupMenu(); });
 
     // Klik area gelap di luar kotak menutup pop-up.
     document.addEventListener("click", e => {

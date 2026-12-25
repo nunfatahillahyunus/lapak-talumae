@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Rubik:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/tema.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
     <!-- Tailwind, PapaParse, dan Leaflet -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -23,7 +23,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-    <script src="js/umum.js"></script>
+    <script src="js/umum.js?v=2"></script>
 </head>
 <body class="flex flex-col min-h-screen">
 
@@ -74,10 +74,10 @@
             <div class="peta-saring">
                 <div class="relative">
                     <svg class="w-5 h-5 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" aria-hidden="true"><use href="img/ikon.svg#cari"></use></svg>
-                    <input type="search" id="input-cari-peta" aria-label="Cari lokasi di peta" placeholder="Cari toko atau pemilik" class="w-full h-12 pl-11 pr-3 rounded-lg bg-biru-50 text-base">
+                    <input type="search" id="input-cari-peta" aria-label="Cari lokasi di peta" placeholder="Cari toko atau kategori" autocomplete="off" class="w-full h-12 pl-11 pr-3 rounded-lg bg-biru-50 text-base">
                 </div>
                 <div class="peta-kategori">
-                    <button onclick="bukaModal('modal-filter-kategori')" class="tombol tombol-tinta shrink-0 !min-h-[44px] !px-4"><svg class="w-5 h-5" aria-hidden="true"><use href="img/ikon.svg#saring"></use></svg>Kategori</button>
+                    <button id="btn-kategori" onclick="bukaModal('modal-filter-kategori')" class="tombol tombol-tinta shrink-0 !min-h-[44px] !px-4"><svg class="w-5 h-5" aria-hidden="true"><use href="img/ikon.svg#saring"></use></svg>Kategori</button>
                     <div id="kategori-cepat" class="peta-geser" role="group" aria-label="Saring menurut kategori"></div>
                 </div>
             </div>
@@ -93,6 +93,9 @@
 
                 <button onclick="bukaListTitikPenting()" id="btn-buka-list-titik" class="peta-tombol absolute top-3 right-3 px-3.5"><svg class="w-5 h-5" aria-hidden="true"><use href="img/ikon.svg#pin"></use></svg>Titik penting</button>
 
+                <!-- PESAN SINGKAT, misalnya saat lokasi tidak terbaca -->
+                <p id="pesan-peta" role="status" class="peta-pesan"></p>
+
                 <!-- PETUNJUK SAAT PETA BELUM/TIDAK MENAMPILKAN TOKO -->
                 <button id="petunjuk-peta" onclick="bukaModal('modal-filter-kategori')" class="peta-tombol hidden absolute bottom-7 left-3 max-w-[68%] px-3.5 py-2.5 text-left"></button>
 
@@ -107,7 +110,7 @@
             <section class="peta-daftar" aria-labelledby="judul-hasil">
                 <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-2">
                     <h2 id="judul-hasil" class="text-2xl" aria-live="polite">Lokasi</h2>
-                    <button id="btn-hapus-filter" onclick="resetKategoriPeta()" class="hidden min-h-[44px] px-2 font-medium underline underline-offset-4">Hapus filter</button>
+                    <button id="btn-hapus-filter" onclick="resetKategoriPeta(); el('btn-kategori').focus({ preventScroll: true })" class="hidden min-h-[44px] px-2 font-medium underline underline-offset-4">Hapus filter</button>
                 </div>
                 <ul id="daftar-hasil" class="peta-hasil ringkas"></ul>
                 <button id="btn-semua-hasil" class="hidden tombol tombol-lembut m-3 mt-1"></button>
@@ -140,7 +143,7 @@
                 <button data-tutup onclick="tutupModal('modal-filter-kategori')" aria-label="Tutup filter kategori" class="w-11 h-11 -mr-2 grid place-items-center rounded-lg"><svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18L18 6M6 6l12 12"></path></svg></button>
             </div>
             <p class="px-5 pb-3 text-gray-600">Ketuk kategori untuk menampilkannya di peta. Anda dapat memilih lebih dari satu.</p>
-            <div id="wadah-kategori-modal" class="px-5 py-1 flex-grow overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+            <div id="wadah-kategori-modal" class="px-5 py-1 flex-grow overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2"><p class="col-span-full py-4">Memuat kategori...</p></div>
             <div class="p-4 shrink-0 flex gap-2">
                 <button onclick="resetKategoriPeta()" class="tombol tombol-lembut w-1/3">Reset</button>
                 <button onclick="tutupModal('modal-filter-kategori')" class="tombol w-2/3">Terapkan</button>
@@ -180,7 +183,11 @@
             "Tani Sawah": "#ffb800", "Tani Sayur": "#3ddc6b"
         };
         // Sisakan ruang di atas popup agar tidak tertutup tombol; di HP tombol zoom ikut dihindari
-        const OPSI_POPUP = { minWidth: 232, maxWidth: 260, autoPanPaddingTopLeft: [10, innerWidth < 640 ? 108 : 64], autoPanPaddingBottomRight: [64, 10] };
+        const LAYAR_PENDEK = innerHeight < 480;
+        const OPSI_POPUP = {
+            minWidth: innerWidth < 350 ? 188 : 232, maxWidth: innerWidth < 350 ? 188 : 260, maxHeight: LAYAR_PENDEK ? innerHeight - 170 : null,
+            autoPanPaddingTopLeft: [10, LAYAR_PENDEK ? 10 : innerWidth < 640 ? 108 : 64], autoPanPaddingBottomRight: [64, 10]
+        };
         const RUANG_DESA = { paddingTopLeft: [8, 48], paddingBottomRight: [56, 8] }; // agar desa tidak tertutup tombol
         const TAMPAK_AWAL = [[-3.925302, 119.891833], 14];
 
@@ -189,7 +196,11 @@
         let dataTitikPentingList = [];
         let kategoriAktif = [];
         let userLatLng = null, markerLokasiSaya = null, circleLokasiSaya = null;
-        let isDataTokoLoaded = false, petaJalan = false;
+        let isDataTokoLoaded = false, tokoGagal = false, petaJalan = false;
+        let popupAktif = null;        // popup yang sedang terbuka
+        let petaDiarahkan = false;    // pengunjung sudah menuju suatu lokasi, jangan digeser lagi
+        let lokasiDiminta = false;    // tombol lokasi ditekan, bukan permintaan otomatis
+        let teksDariTautan = null;    // nama toko dari tautan katalog
         let cacheStatistikKategori = {};
 
         const el = id => document.getElementById(id);
@@ -225,10 +236,9 @@
 
         function popupToko({ toko, nama, kat, lat, lng }) {
             const tautan = kat.length ? `<a class="popup-tombol" href="katalog.html?${amanHtml(new URLSearchParams({ jenis: kat[0], toko: nama, lokasi: toko["Lokasi Toko"] }))}">Buka katalog</a>` : "";
-            const pemilik = (toko["Nama Pemilik"] || "").trim();
             return isiPopup({
                 nama, lat, lng, tautan, grup: grupKategori(kat[0]),
-                isi: `${pemilik ? `<p>${amanHtml(pemilik)}</p>` : ""}<div class="popup-baris">${lencanaKategori(toko)}${getStatusBukaTutup(toko)}</div>`
+                isi: `<div class="popup-baris">${lencanaKategori(toko)}${getStatusBukaTutup(toko)}</div>`
             });
         }
 
@@ -274,14 +284,18 @@
         }
 
         // Kategori yang dipilih dari jendela filter atau tautan bisa berada di luar layar.
-        function gulirKeKategori() {
-            const baris = el("kategori-cepat"), aktif = baris.querySelector('[aria-pressed="true"]');
+        function gulirKeKategori(kat = kategoriAktif[0]) {
+            const baris = el("kategori-cepat"), aktif = [...baris.children].find(b => b.dataset.kategori === kat);
             if (aktif) baris.scrollLeft = aktif.offsetLeft - 8;
         }
 
         function pilihKategoriPeta(kat) {
             kategoriAktif = kategoriAktif.includes(kat) ? kategoriAktif.filter(k => k !== kat) : [...kategoriAktif, kat];
+            // Nama toko dari tautan jangan ikut menyaring kategori lain.
+            if (teksDariTautan !== null && el("input-cari-peta").value === teksDariTautan) el("input-cari-peta").value = "";
+            teksDariTautan = null;
             terapkanFilterPeta();
+            if (!el("modal-filter-kategori").classList.contains("hidden")) gulirKeKategori(kat);
             if (kategoriAktif.includes(kat) && cacheStatistikKategori[kat]) {
                 el("select-kategori-statistik").value = kat;
                 updateTampilanStatistikKategori();
@@ -299,6 +313,7 @@
         let hasil = [];
 
         function terapkanFilterPeta() {
+            if (!isDataTokoLoaded) return;
             const teks = el("input-cari-peta").value.toLowerCase().trim(), adaFilter = Boolean(teks || kategoriAktif.length);
             renderTombolKategoriPeta();
 
@@ -319,26 +334,32 @@
             el("btn-hapus-filter").classList.toggle("hidden", !adaFilter);
             el("daftar-hasil").classList.add("ringkas");
             tampilkanHasil(adaFilter);
+
+            // Kalau semua hasil berada di luar tampilan, arahkan peta ke sana.
+            const tampak = petaLeaflet.getBounds();
+            if (hasil.length && !hasil.some(l => tampak.contains([l.lat, l.lng]))) petaLeaflet.fitBounds(hasil.map(l => [l.lat, l.lng]), { ...RUANG_DESA, maxZoom: 16, animate: false });
         }
 
         function tampilkanHasil(adaFilter = true) {
             const daftar = el("daftar-hasil"), semua = el("btn-semua-hasil");
+            const fokus = daftar.contains(document.activeElement) ? hasil[document.activeElement.dataset.i] : null;
             if (userLatLng) hasil.sort((a, b) => jarakDari(a) - jarakDari(b));
             el("judul-hasil").innerText = hasil.length ? `${hasil.length} lokasi` : "Lokasi";
-            daftar.innerHTML = hasil.length ? hasil.map((l, i) => {
-                const meter = jarakDari(l), pemilik = l.tani ? "" : (l.toko["Nama Pemilik"] || "").trim();
-                const rincian = [pemilik, l.tani ? "Lahan pertanian" : l.kat.join(", ")].filter(Boolean).join(" · ");
+            daftar.innerHTML = (tokoGagal ? `<li class="px-4 pb-4">${pesanGagal("Gagal memuat data. Periksa koneksi Anda.")}</li>` : "") + (hasil.length ? hasil.map((l, i) => {
+                const meter = jarakDari(l), rincian = l.tani ? "Lahan pertanian" : l.kat.join(", ");
                 return `<li><button type="button" data-i="${i}">
                     <img src="${gambarLokasi(l.kat[0] || "")}" width="44" height="44" loading="lazy" alt="">
                     <span class="teks"><strong>${amanHtml(l.nama)}</strong><span>${amanHtml(rincian)}</span></span>
                     <span class="ujung">${meter === null ? "" : `<b>${formatJarakText(meter)}</b>`}${l.tani ? "" : getStatusBukaTutup(l.toko)}</span>
                 </button></li>`;
-            }).join("") : `<li class="px-4 pb-4 text-gray-600">${adaFilter ? "Tidak ada lokasi yang cocok. Coba kata atau kategori lain." : "Pilih kategori atau ketik nama toko. Lokasinya muncul di sini dan di peta."}</li>`;
+            }).join("") : `<li class="px-4 pb-4 text-gray-600">${adaFilter ? "Tidak ada lokasi yang cocok. Coba kata atau kategori lain." : "Pilih kategori atau ketik nama toko. Lokasinya muncul di sini dan di peta."}</li>`);
+            if (fokus) daftar.querySelector(`[data-i="${hasil.indexOf(fokus)}"]`)?.focus({ preventScroll: true });
             semua.innerText = `Tampilkan semua ${hasil.length} lokasi`;
             semua.classList.toggle("hidden", hasil.length <= 5 || !daftar.classList.contains("ringkas"));
         }
 
         function bukaLokasi(l) {
+            petaDiarahkan = true;
             if (l.tani) petaLeaflet.fitBounds(l.layer.getBounds(), { maxZoom: 17, animate: false });
             else petaLeaflet.setView([l.lat, l.lng], 18, { animate: false });
             l.layer.openPopup();
@@ -349,6 +370,11 @@
             el("map-container").scrollIntoView({ behavior: tenang ? "auto" : "smooth", block: "nearest" });
         }
 
+        function tampilkanSemua() {
+            el("daftar-hasil").classList.remove("ringkas");
+            el("btn-semua-hasil").classList.add("hidden");
+        }
+
         // Baris daftar yang popupnya sedang terbuka ikut ditandai.
         function tandaiHasil(layer) {
             const daftar = el("daftar-hasil");
@@ -356,6 +382,7 @@
             const i = layer ? hasil.findIndex(l => l.layer === layer || l.pin === layer || (l.tani && l.layer.hasLayer(layer))) : -1;
             const baris = daftar.querySelector(`[data-i="${i}"]`);
             if (!baris) return;
+            if (i >= 5) tampilkanSemua();
             baris.setAttribute("aria-current", "true");
             if (daftar.scrollHeight > daftar.clientHeight) daftar.scrollTop = baris.offsetTop - daftar.offsetTop - 60;
         }
@@ -363,7 +390,16 @@
         // ---------- TOMBOL DI ATAS PETA ----------
 
         function cariLokasiSaya() {
-            petaLeaflet.locate({ setView: true, maxZoom: 16 });
+            lokasiDiminta = true;
+            pesanPeta("Mencari lokasi Anda...");
+            petaLeaflet.locate();
+        }
+
+        let waktuPesan;
+        function pesanPeta(teks, lama = 6000) {
+            clearTimeout(waktuPesan);
+            el("pesan-peta").textContent = teks;
+            if (teks && lama) waktuPesan = setTimeout(() => pesanPeta(""), lama);
         }
 
         function lihatSeluruhDesa() {
@@ -409,6 +445,7 @@
 
         function fokusTitikPenting(nama) {
             tutupModal("modal-list-titik");
+            petaDiarahkan = true;
             el("toggle-global-titik").checked = true;
             toggleVisibilitasTitikPentingGlobal();
             const titik = dataTitikPentingList.filter(t => t.nama === nama);
@@ -506,17 +543,24 @@
             // Nama titik penting baru muncul saat peta diperbesar, agar tidak menumpuk.
             const aturLabel = () => el("map").classList.toggle("dekat", petaLeaflet.getZoom() >= 16);
             petaLeaflet.on("zoomend", aturLabel);
-            petaLeaflet.on("popupopen", e => tandaiHasil(e.popup._source));
-            petaLeaflet.on("popupclose", () => tandaiHasil(null));
+            petaLeaflet.on("popupopen", e => { popupAktif = e.popup; petaDiarahkan = true; lokasiDiminta = false; tandaiHasil(e.popup._source); });
+            petaLeaflet.on("popupclose", () => { popupAktif = null; tandaiHasil(null); });
 
             petaLeaflet.on("locationfound", e => {
                 if (markerLokasiSaya) { markerLokasiSaya.remove(); circleLokasiSaya.remove(); }
                 userLatLng = e.latlng;
                 markerLokasiSaya = L.marker(e.latlng, { icon: L.divIcon({ className: "lokasi-saya", html: "<span></span>", iconSize: [24, 24] }), alt: "Lokasi Anda" }).addTo(petaLeaflet).bindPopup("<p class='popup-isi'><strong>Lokasi Anda</strong></p>");
-                circleLokasiSaya = L.circle(e.latlng, { radius: e.accuracy / 2, color: "#1f49d6", fillOpacity: 0.15, weight: 1, interactive: false }).addTo(petaLeaflet);
+                circleLokasiSaya = L.circle(e.latlng, { radius: e.accuracy, color: "#1f49d6", fillOpacity: 0.15, weight: 1, interactive: false }).addTo(petaLeaflet);
                 if (isDataTokoLoaded) { kalkulasiUMKMTerdekat(); if (hasil.length) tampilkanHasil(); }
+                pesanPeta("");
+                // Popup yang terbuka ikut diperbarui jaraknya. Peta hanya digeser bila diminta dan tidak sedang melihat toko.
+                if (popupAktif) { popupAktif.update(); tandaiHasil(popupAktif._source); }
+                if (lokasiDiminta) petaLeaflet.setView(e.latlng, 16);
+                lokasiDiminta = false;
             });
             petaLeaflet.on("locationerror", () => {
+                if (lokasiDiminta) pesanPeta("Lokasi tidak terbaca. Aktifkan GPS dan izinkan akses lokasi di pengaturan browser.");
+                lokasiDiminta = false;
                 if (userLatLng) return;
                 el("wadah-statistik-terdekat").innerHTML = `
                     <p class="font-medium">Lokasi Anda tidak dapat dibaca.</p>
@@ -528,18 +572,21 @@
             fetch("data/Batas_Dusun_Talumae.geojson").then(r => r.json()).then(geo => {
                 garisDusun = L.geoJSON(geo, { interactive: false, style: { color: petaJalan ? "#1b1f5e" : "#ffcb2e", weight: 3, dashArray: "6 7", fill: false } }).addTo(petaLeaflet);
                 batasDesa = garisDusun.getBounds();
-                if (!tokoURL) petaLeaflet.fitBounds(batasDesa, { ...RUANG_DESA, animate: false });
+                if (!petaDiarahkan) petaLeaflet.fitBounds(batasDesa, { ...RUANG_DESA, animate: false });
             }).catch(() => {});
 
             const ambil = url => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
-            Promise.all([fetchCSV(URL_CSV_TOKO), ambil("data/Lokasi_Petani.geojson"), ambil("data/Titik_Penting.geojson")]).then(([resToko, geoTani, geoTitik]) => {
+            Promise.all([fetchCSV(URL_CSV_TOKO).catch(() => { tokoGagal = true; return { data: [] }; }), ambil("data/Lokasi_Petani.geojson"), ambil("data/Titik_Penting.geojson")]).then(([resToko, geoTani, geoTitik]) => {
                 daftarLokasi = [...susunToko(resToko.data), ...susunTani(geoTani)];
                 isDataTokoLoaded = true;
                 susunTitikPenting(geoTitik);
+                toggleVisibilitasTitikPentingGlobal();
                 pasangTombolKategori();
 
-                if (KATEGORI_WARNA[filterURL]) kategoriAktif = [filterURL];
-                el("input-cari-peta").value = tokoURL || (kategoriAktif.length ? "" : filterURL || "");
+                if (Object.hasOwn(KATEGORI_WARNA, filterURL || "")) kategoriAktif = [filterURL];
+                // Jangan menimpa yang sudah diketik pengunjung selama data dimuat.
+                if (!el("input-cari-peta").value) el("input-cari-peta").value = teksDariTautan = tokoURL || (kategoriAktif.length ? "" : filterURL || "");
+                if (tokoGagal) pesanPeta("Data toko gagal dimuat. Periksa koneksi Anda.", 0);
                 if (userLatLng) kalkulasiUMKMTerdekat();
                 terapkanFilterPeta();
                 gulirKeKategori();
@@ -551,8 +598,6 @@
                 const overlay = el("data-loading-overlay");
                 overlay.classList.add("opacity-0", "pointer-events-none");
                 setTimeout(() => overlay.remove(), 200);
-            }).catch(() => {
-                el("data-loading-overlay").innerHTML = pesanGagal("Gagal memuat data. Periksa koneksi Anda.");
             });
 
             el("input-cari-peta").addEventListener("input", jeda(terapkanFilterPeta));
@@ -561,7 +606,10 @@
                 if (kat) pilihKategoriPeta(kat.dataset.kategori);
                 if (baris) { gulirKePeta(); bukaLokasi(hasil[baris.dataset.i]); }
             });
-            el("btn-semua-hasil").addEventListener("click", e => { el("daftar-hasil").classList.remove("ringkas"); e.target.classList.add("hidden"); });
+            el("btn-semua-hasil").addEventListener("click", () => {
+                tampilkanSemua();
+                el("daftar-hasil").querySelector('[data-i="5"]').focus({ preventScroll: true });
+            });
         });
     </script>
 </body>

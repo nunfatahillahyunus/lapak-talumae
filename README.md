@@ -28,7 +28,7 @@ Proyek ini adalah luaran inovasi program Kuliah Kerja Nyata (KKN) Universitas Ha
 | **Status buka dan tutup** | Dihitung dari hari dan jam operasional toko dalam waktu WITA, apa pun zona waktu pengunjung. |
 | **Harga promo** | Harga coret tampil dan hilang sendiri sesuai tanggal mulai dan berakhirnya promo. |
 | **Peta persebaran** | Pin toko dan lahan tani yang tersambung dengan daftar hasil, filter kategori, jarak, rute Google Maps, titik penting desa, serta pilihan citra satelit atau peta jalan. |
-| **Pusat data** | Jumlah UMKM per kategori serta pencarian menurut nama toko, pemilik, atau kategori. |
+| **Pusat data** | Jumlah UMKM per kategori serta pencarian menurut nama toko atau kategori. |
 | **Hasil tani** | Informasi panen, produk, dan sistem beli untuk kawasan sawah dan sayur. |
 | **Pesan lewat WhatsApp** | Membuka percakapan langsung dengan penjual yang mencantumkan nomornya. |
 
